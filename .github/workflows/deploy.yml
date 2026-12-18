@@ -27,6 +27,19 @@ jobs:
           mkdir -p _site
           cp -r index.html css js assets _site/
           touch _site/.nojekyll
+      - name: Inject Supabase settings from secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::warning::Faltan los secretos de Supabase; el sitio usará los datos locales."
+          fi
+          case "$SUPABASE_PUBLISHABLE_KEY" in sb_secret_*|*service_role*)
+            echo "::error::Esa no es una clave publicable. Usa la publishable/anon key."; exit 1;;
+          esac
+          node -e 'const u=(process.env.SUPABASE_URL||"").replace(/\/rest\/v1\/?$/,"").replace(/\/$/,"");
+            process.stdout.write("window.SUPABASE_ENV="+JSON.stringify({url:u,key:process.env.SUPABASE_PUBLISHABLE_KEY||""})+";\n")' > _site/js/env.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

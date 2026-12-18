@@ -25,12 +25,18 @@ Sin Supabase configurado, el sitio funciona igual: usa `js/data.js` y el formula
 
 ## 2. Configurar Supabase
 
-1. Crea un proyecto en https://supabase.com.
-2. Ve a **SQL Editor**, pega el contenido de `supabase/schema.sql` y ejecútalo.
-3. En **Project Settings → API**, copia la **Project URL** y la **anon / publishable key** en `js/config.js`.
+1. En **SQL Editor**, pega `supabase/schema.sql` y ejecútalo.
+2. Las claves **no están en el código**. Se guardan como secretos del repositorio en
+   **Settings → Secrets and variables → Actions**:
+   - `SUPABASE_URL`: por ejemplo `https://xxxx.supabase.co`
+   - `SUPABASE_PUBLISHABLE_KEY`: `sb_publishable_...`
 
-> La *anon key* es pública por diseño: la protegen las políticas RLS del esquema (lectura pública de proyectos y solo inserción en mensajes).
-> **Nunca** pongas la `service_role` key en este repositorio.
+   Al publicar, la Action genera `js/env.js` con esos valores.
+3. **Para probar en local**, copia `js/env.example.js` como `js/env.js` y rellénalo. Ese archivo está en `.gitignore` y no se sube.
+
+> **Importante:** la clave *publishable* viaja al navegador de cada visitante (así funciona cualquier sitio estático), por lo que se puede ver en el sitio publicado.
+> Lo que protege tus datos son las políticas **RLS** de `schema.sql`: los visitantes solo pueden leer proyectos y servicios publicados y **enviar** mensajes; nadie puede leer, editar ni borrar mensajes.
+> **Nunca** uses la clave `service_role` / `sb_secret_...` en este sitio. La Action falla a propósito si detecta una.
 
 **Editar proyectos:** usa *Table Editor → projects*. Pon `published = false` para ocultar un proyecto y `featured = true` para destacarlo a ancho completo. En `visual` puedes elegir `bars`, `nodes`, `layers`, `flow` o `sync`, o poner una imagen en `image_url`.
 

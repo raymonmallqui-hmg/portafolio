@@ -2,11 +2,13 @@
 // Configuración del sitio. Edita estos valores.
 // ─────────────────────────────────────────────────────────────
 window.SITE_CONFIG = {
-  // Supabase: Project Settings → API.
-  // La "anon / publishable key" es pública por diseño (la protege RLS).
-  // NUNCA pongas aquí la "service_role" key.
-  supabaseUrl: "",      // ej: "https://abcdefgh.supabase.co"
-  supabaseAnonKey: "",  // ej: "eyJhbGciOi..." o "sb_publishable_..."
+  // Supabase: NO se escribe aquí. Se lee de js/env.js, que:
+  //  · en producción lo genera la GitHub Action desde los secretos
+  //    SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY;
+  //  · en local lo creas tú (está en .gitignore, nunca se sube).
+  // NUNCA uses la "service_role" key en este sitio.
+  supabaseUrl: (window.SUPABASE_ENV || {}).url || "",
+  supabaseAnonKey: (window.SUPABASE_ENV || {}).key || "",
 
   profile: {
     name: "Tu Nombre",
