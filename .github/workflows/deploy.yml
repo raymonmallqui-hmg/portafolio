@@ -25,7 +25,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p _site
-          cp -r index.html css js assets _site/
+          cp -r *.html css js assets _site/
           touch _site/.nojekyll
       - name: Inject Supabase settings from secrets
         env:

@@ -1,14 +1,7 @@
 // Datos de respaldo: se muestran si Supabase no está configurado o no responde.
 // Mantén estos datos en sincronía con supabase/schema.sql (sección SEED).
 
-window.FALLBACK_SERVICES = [
-  { code: "BI", title: "Reportes Power BI", description: "Tableros financieros, comerciales y operativos conectados a SQL Server, con modelo estrella, DAX y seguridad por fila." },
-  { code: "API", title: "Integración con ERP", description: "APIs que extraen pedidos, facturas, inventario y asientos contables del ERP y los cargan automáticamente a SQL." },
-  { code: "SQL", title: "Bases de datos SQL Server", description: "Modelado, procedimientos almacenados, vistas para reporting y optimización de consultas lentas." },
-  { code: "AZ", title: "Docker en Azure", description: "Servicios y portales de reportes web en contenedores, desplegados en Azure con CI/CD y monitoreo." },
-  { code: "FB", title: "Microsoft Fabric", description: "Lakehouse, pipelines y modelos semánticos en Fabric para escalar tu analítica sin servidores propios." },
-  { code: "PA", title: "Power Apps", description: "Apps de negocio para aprobaciones, registros y flujos internos, integradas con Power Automate." },
-];
+// Los servicios están en js/catalog.js.
 
 window.FALLBACK_PROJECTS = [
   {
@@ -50,5 +43,13 @@ window.FALLBACK_PROJECTS = [
     result: "Cero doble digitación",
     tags: ["CRM", "ERP", "API", "SQL Server"],
     image_url: null, link_url: null, visual: "sync",
+  },
+  {
+    id: 6, featured: false, category: "Agentes de IA",
+    title: "Agente que responde preguntas sobre el ERP en lenguaje natural",
+    summary: "Asistente en Teams que consulta SQL Server y el ERP para responder sobre ventas, cobranzas e inventario, con permisos por usuario y registro de cada consulta.",
+    result: "Respuestas en segundos, sin pedir reportes a TI",
+    tags: ["Azure OpenAI", "Copilot Studio", "SQL Server", "ERP"],
+    image_url: null, link_url: null, visual: "agent",
   },
 ];

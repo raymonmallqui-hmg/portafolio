@@ -24,7 +24,7 @@ create table if not exists public.projects (
   tags        text[] not null default '{}',
   image_url   text,
   link_url    text,
-  visual      text not null default 'bars' check (visual in ('bars','nodes','layers','flow','sync')),
+  visual      text not null default 'bars' check (visual in ('bars','nodes','layers','flow','sync','agent')),
   featured    boolean not null default false,
   sort_order  int  not null default 0,
   published   boolean not null default true,

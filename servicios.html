@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Servicios · Agentes de IA, ERP, automatización y datos</title>
+  <meta name="description" content="Agentes de IA, ERP y procesos contables, CRM, automatización, integraciones y APIs, SQL Server, Power BI, Microsoft Fabric y Power Apps." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="servicios" data-ruler>
+  <div class="ambient" aria-hidden="true"></div>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="section hero container center-text">
+      <span class="status"><i></i> Aceptando nuevos clientes</span>
+      <h1 class="display center">Un solo responsable para sistemas, datos y automatización.</h1>
+      <p class="lead center">
+        Desde el proceso contable en tu ERP hasta el agente de IA que responde a tu equipo.
+        Trabajo como una extensión de tu empresa, no como un proveedor más.
+      </p>
+      <div class="hero-actions center">
+        <a class="btn btn-primary btn-lg" href="contacto.html">Hablemos de tu proyecto</a>
+      </div>
+      <ul class="toolbox" id="toolbox" aria-label="Herramientas"></ul>
+    </section>
+
+    <!-- SCROLL-DRIVEN PIPELINE -->
+    <section class="section container pipeline" aria-label="Cómo se conecta todo">
+      <div class="pipeline-visual" aria-hidden="true">
+        <div class="pipeline-stage" id="pipeline-stage"></div>
+      </div>
+      <ol class="pipeline-steps" id="pipeline-steps">
+        <li data-step="0"><span class="step">01</span><h3>Origen: ERP y CRM</h3><p>Ventas, compras, inventario y contabilidad viven en tus sistemas. Primero entiendo el proceso, luego los datos.</p></li>
+        <li data-step="1"><span class="step">02</span><h3>Extracción con API</h3><p>Un servicio en Docker sobre Azure extrae la información de forma programada, segura y con registro de cada ejecución.</p></li>
+        <li data-step="2"><span class="step">03</span><h3>Modelo en SQL Server</h3><p>Los datos se limpian y se modelan para reporting: una sola fuente de verdad para toda la empresa.</p></li>
+        <li data-step="3"><span class="step">04</span><h3>Reportes y apps</h3><p>Power BI, Fabric y Power Apps convierten esa base en tableros y aplicaciones que tu equipo usa a diario.</p></li>
+        <li data-step="4"><span class="step">05</span><h3>Automatización y agentes de IA</h3><p>Flujos y agentes actúan sobre los datos: alertan, aprueban, registran y responden preguntas en lenguaje natural.</p></li>
+      </ol>
+    </section>
+
+    <!-- CATALOG -->
+    <section class="section container">
+      <div class="section-head">
+        <h2 class="h2">Todo lo que puedo hacer por ti</h2>
+        <p class="muted">Cada servicio incluye diagnóstico, construcción, documentación y capacitación.</p>
+      </div>
+      <div class="catalog" id="catalog"></div>
+    </section>
+
+    <!-- ENGAGEMENT -->
+    <section class="section container">
+      <div class="section-head">
+        <h2 class="h2">Formas de trabajar juntos</h2>
+        <p class="muted">Elige la que mejor encaje con tu equipo y tu presupuesto.</p>
+      </div>
+      <div class="services three" id="engagement"></div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section container">
+      <div class="cta-block reveal-me">
+        <h2 class="h2">¿Qué proceso te gustaría dejar de hacer a mano?</h2>
+        <p class="lead">En una llamada de 30 minutos revisamos tu caso y te digo qué automatizaría primero.</p>
+        <div class="hero-actions center">
+          <a class="btn btn-primary btn-lg" href="contacto.html?modo=llamada">Agendar llamada</a>
+          <a class="btn btn-ghost btn-lg" href="contacto.html">Enviar mensaje</a>
+        </div>
+        <p class="fine" data-config="availability"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/env.js" onerror="void 0"></script>
+  <script src="js/config.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/servicios.js"></script>
+</body>
+</html>

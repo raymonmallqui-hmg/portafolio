@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contacto · Enviar mensaje o agendar llamada</title>
+  <meta name="description" content="Envíame un mensaje o agenda una llamada de 30 minutos para hablar de tu proyecto." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="contacto">
+  <div class="ambient ambient-low" aria-hidden="true"></div>
+  <header id="site-header"></header>
+
+  <main class="container contact-page">
+    <section class="center-text">
+      <h1 class="display center">Hablemos</h1>
+      <p class="lead center">Cuéntame tu proyecto y veamos cómo convertir tus sistemas en decisiones.</p>
+      <div class="seg switch" role="tablist" aria-label="Forma de contacto">
+        <button role="tab" id="tab-msg" aria-controls="panel-msg" aria-selected="true">Enviar mensaje</button>
+        <button role="tab" id="tab-call" aria-controls="panel-call" aria-selected="false">Agendar llamada</button>
+      </div>
+    </section>
+
+    <!-- MESSAGE -->
+    <section id="panel-msg" role="tabpanel" aria-labelledby="tab-msg">
+      <form class="card form narrow" id="contact-form" novalidate>
+        <div class="form-row">
+          <label>Nombre<input name="name" required maxlength="120" autocomplete="name" /></label>
+          <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+        </div>
+        <div class="form-row">
+          <label>Empresa <span class="muted">(opcional)</span><input name="company" maxlength="160" autocomplete="organization" /></label>
+          <label>¿Qué necesitas?<select name="service" id="service-select"><option value="">Selecciona una opción</option></select></label>
+        </div>
+        <label>Mensaje<textarea name="message" rows="6" required maxlength="4000" placeholder="¿Qué proceso, sistema o reporte quieres mejorar?"></textarea></label>
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <button class="btn btn-primary btn-lg" type="submit">Enviar mensaje</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- BOOK A CALL -->
+    <section id="panel-call" role="tabpanel" aria-labelledby="tab-call" hidden>
+      <div class="card booking">
+        <div class="booking-host">
+          <div class="avatar" aria-hidden="true"><span id="host-initials">TN</span></div>
+          <p class="muted small" data-profile="name">Tu Nombre</p>
+          <h2 class="h3">Llamada de diagnóstico 👋</h2>
+          <p class="small muted" id="host-meta">30 min · Videollamada</p>
+          <p class="small">Revisamos tu proceso, tus sistemas (ERP, CRM, SQL, Power BI) y qué automatizaría primero, incluyendo dónde un agente de IA te ahorraría más tiempo.</p>
+        </div>
+        <div class="booking-cal">
+          <div class="cal-head">
+            <button class="icon-btn" id="cal-prev" aria-label="Mes anterior">‹</button>
+            <strong id="cal-title"></strong>
+            <button class="icon-btn" id="cal-next" aria-label="Mes siguiente">›</button>
+          </div>
+          <div class="cal-grid" id="cal-grid" role="grid"></div>
+          <p class="small muted tz">Horarios en tu zona: <span id="tz"></span></p>
+        </div>
+        <div class="booking-slots">
+          <div class="slots-head">
+            <strong id="slots-title">Elige un día</strong>
+            <div class="seg mini" role="group" aria-label="Formato de hora">
+              <button data-fmt="12" aria-pressed="false">12 h</button>
+              <button data-fmt="24" aria-pressed="true">24 h</button>
+            </div>
+          </div>
+          <div class="slots" id="slots"></div>
+        </div>
+      </div>
+
+      <form class="card form narrow booking-form" id="booking-form" hidden novalidate>
+        <p class="booking-summary" id="booking-summary"></p>
+        <div class="form-row">
+          <label>Nombre<input name="name" required maxlength="120" autocomplete="name" /></label>
+          <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+        </div>
+        <label>Empresa <span class="muted">(opcional)</span><input name="company" maxlength="160" autocomplete="organization" /></label>
+        <label>¿De qué quieres hablar?<textarea name="topic" rows="3" maxlength="1000"></textarea></label>
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <button class="btn btn-primary btn-lg" type="submit">Confirmar llamada</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/env.js" onerror="void 0"></script>
+  <script src="js/config.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/contacto.js"></script>
+</body>
+</html>

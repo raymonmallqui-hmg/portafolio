@@ -5,12 +5,18 @@ Sitio estático (HTML + CSS + JS, sin compilación) publicado en **GitHub Pages*
 ## Estructura
 
 ```
-index.html                  Página principal
+index.html                  Inicio
+servicios.html              Servicios: agentes de IA, ERP, automatización, datos…
+proyectos.html              Casos de estudio (desde Supabase)
+contacto.html               Enviar mensaje / Agendar llamada
 css/styles.css              Sistema de diseño (Geist, píldoras, azul cobalto)
-js/config.js                ← EDITA AQUÍ: nombre, enlaces, métricas, claves de Supabase
-js/data.js                  Datos de respaldo si Supabase no está configurado
-js/main.js                  Lógica: carga de datos, filtros, formulario
-supabase/schema.sql         Tablas, seguridad (RLS) y datos de ejemplo
+js/config.js                ← EDITA AQUÍ: nombre, enlaces, métricas, horarios de llamadas
+js/catalog.js               ← EDITA AQUÍ: catálogo de servicios y funciones avanzadas
+js/data.js                  Proyectos de respaldo si Supabase no responde
+js/layout.js                Navegación, pie de página y utilidades compartidas
+js/main.js, servicios.js, proyectos.js, contacto.js   Lógica de cada página
+supabase/schema.sql         Tablas base, seguridad (RLS) y datos de ejemplo
+supabase/002_agentes_y_reservas.sql   Reservas de llamadas + proyecto de agente IA
 .github/workflows/deploy.yml  Publicación automática en GitHub Pages
 ```
 
@@ -25,7 +31,7 @@ Sin Supabase configurado, el sitio funciona igual: usa `js/data.js` y el formula
 
 ## 2. Configurar Supabase
 
-1. En **SQL Editor**, pega `supabase/schema.sql` y ejecútalo.
+1. En **SQL Editor**, ejecuta `supabase/schema.sql` y luego `supabase/002_agentes_y_reservas.sql`.
 2. Las claves **no están en el código**. Se guardan como secretos del repositorio en
    **Settings → Secrets and variables → Actions**:
    - `SUPABASE_URL`: por ejemplo `https://xxxx.supabase.co`
@@ -41,6 +47,8 @@ Sin Supabase configurado, el sitio funciona igual: usa `js/data.js` y el formula
 **Editar proyectos:** usa *Table Editor → projects*. Pon `published = false` para ocultar un proyecto y `featured = true` para destacarlo a ancho completo. En `visual` puedes elegir `bars`, `nodes`, `layers`, `flow` o `sync`, o poner una imagen en `image_url`.
 
 **Leer mensajes:** usa *Table Editor → contact_messages*.
+
+**Llamadas agendadas:** usa *Table Editor → call_bookings*. Cambia `status` a `confirmada` cuando envíes el enlace, o a `cancelada` para liberar el horario. Los horarios disponibles y tu zona horaria se configuran en `js/config.js` → `booking`.
 
 ## 3. Publicar en GitHub Pages
 

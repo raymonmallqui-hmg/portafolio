@@ -19,6 +19,20 @@ window.SITE_CONFIG = {
     whatsapp: "", // ej: "51999999999" (solo dígitos, con código de país)
   },
 
+  // Banda azul superior y nota de disponibilidad bajo los botones de contacto.
+  banner: "Disponible para nuevos proyectos: agenda una llamada de 30 minutos sin costo",
+  availability: "Cupos limitados cada mes. Escríbeme para reservar el tuyo.",
+
+  // Reserva de llamadas (página Contacto → Agendar llamada).
+  booking: {
+    hostUtcOffset: "-05:00",           // ← tu zona horaria (ej. Lima/Bogotá -05:00, CDMX -06:00, Madrid +01:00)
+    days: [1, 2, 3, 4, 5],             // 0=domingo … 6=sábado
+    slots: ["09:00", "10:00", "11:00", "15:00", "16:00", "17:00"], // en TU hora local
+    durationMin: 30,
+    daysAhead: 30,                     // hasta cuántos días adelante se puede reservar
+    minHoursNotice: 12,                // anticipación mínima
+  },
+
   metrics: [
     { value: "8+", label: "Años trabajando con ERP, CRM y procesos contables" },
     { value: "40+", label: "Reportes Power BI en producción" },
