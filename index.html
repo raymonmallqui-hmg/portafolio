@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freelance · Sistemas, datos y reportes</title>
+  <meta name="description" content="Consultor freelance en sistemas ERP, CRM y procesos contables. Power BI, SQL Server, APIs en Docker sobre Azure, Microsoft Fabric y Power Apps." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <a class="banner" href="#proyectos">
+    <span class="chip">Nuevo</span>
+    <span>Mira cómo conecto un ERP con Power BI de punta a punta</span>
+    <span aria-hidden="true">→</span>
+  </a>
+
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Principal">
+      <a class="logo" href="#inicio">
+        <span class="logo-mark" aria-hidden="true"></span>
+        <span data-profile="brand">tu.marca</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#sobre-mi">Sobre mí</a></li>
+        <li><a href="#proyectos">Proyectos <sup class="count" id="project-count">[0]</sup></a></li>
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#proceso">Proceso</a></li>
+      </ul>
+      <a class="btn btn-primary" href="#contacto">Hablemos</a>
+    </nav>
+  </header>
+
+  <main id="inicio">
+    <!-- HERO -->
+    <section class="section hero container">
+      <p class="eyebrow">Freelance · Sistemas &amp; Datos</p>
+      <h1 class="display">
+        Tus sistemas ya tienen las respuestas.
+        <em class="serif">Yo las convierto en decisiones.</em>
+      </h1>
+      <p class="lead">
+        Soy <strong data-profile="name">Tu Nombre</strong>, consultor freelance especializado en
+        <strong>ERP, CRM y procesos contables</strong>. Conecto la información de tu negocio, desde la API del ERP
+        hasta SQL Server, y la llevo a <strong>reportes en Power BI, Microsoft Fabric y Power Apps</strong>
+        que tu equipo usa de verdad.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="#contacto">Cuéntame tu proyecto</a>
+        <a class="btn btn-ghost btn-lg" href="#proyectos">Ver proyectos</a>
+      </div>
+    </section>
+
+    <!-- STACK MOSAIC -->
+    <section class="container mosaic" aria-label="Tecnologías">
+      <div class="tile tile-a"><span class="tile-label">ERP</span><span class="tile-sub">SAP · Odoo · Dynamics</span></div>
+      <div class="tile tile-b"><span class="tile-label">API</span><span class="tile-sub">Extracción automatizada</span></div>
+      <div class="tile tile-c"><span class="tile-label">SQL Server</span><span class="tile-sub">Modelo de datos</span></div>
+      <div class="tile tile-d"><span class="tile-label">Docker · Azure</span><span class="tile-sub">Despliegue en la nube</span></div>
+      <div class="tile tile-e"><span class="tile-label">Power BI</span><span class="tile-sub">Reportes y KPIs</span></div>
+      <div class="tile tile-f"><span class="tile-label">Fabric · Power Apps</span><span class="tile-sub">Datos y apps de negocio</span></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section container split" id="sobre-mi">
+      <h2 class="h2">Entiendo el negocio antes que la tecnología.</h2>
+      <div class="prose">
+        <p>
+          Un reporte solo sirve si refleja cómo funciona tu empresa.
+          <strong>Sé cómo fluye un pedido en el ERP, cómo se registra un asiento contable y qué necesita ver ventas en el CRM.</strong>
+          Por eso mis soluciones hablan el idioma de finanzas, operaciones y dirección, no solo el de TI.
+        </p>
+        <p>
+          Diseño la cadena completa: <strong>extraigo los datos del ERP con una API</strong>, los modelo en
+          <strong>SQL Server</strong>, despliego servicios en <strong>Docker sobre Azure</strong> y entrego
+          tableros en <strong>Power BI, Fabric o Power Apps</strong>. Una sola persona responsable de punta a punta.
+        </p>
+        <p class="endcap">Cada dato cuenta.</p>
+      </div>
+    </section>
+
+    <!-- METRICS -->
+    <section class="section container metrics">
+      <h2 class="h2">Números que me definen</h2>
+      <dl class="metric-list" id="metric-list"></dl>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="section container" id="servicios">
+      <div class="section-head">
+        <h2 class="h2">Servicios</h2>
+        <p class="muted">Lo que puedo construir para ti, solo o junto a tu equipo.</p>
+      </div>
+      <div class="services" id="services"></div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="section container" id="proyectos">
+      <div class="section-head">
+        <h2 class="h2">Proyectos seleccionados</h2>
+        <div class="filters" id="filters" role="tablist" aria-label="Filtrar proyectos"></div>
+      </div>
+      <div class="projects" id="projects">
+        <p class="muted">Cargando proyectos…</p>
+      </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="section container split" id="proceso">
+      <h2 class="h2">Cómo trabajo</h2>
+      <ol class="process">
+        <li><span class="step">01</span><div><h3>Diagnóstico</h3><p>Reviso tus procesos, tu ERP/CRM y qué decisiones necesitas tomar.</p></div></li>
+        <li><span class="step">02</span><div><h3>Arquitectura</h3><p>Diseño el flujo de datos: API → SQL → capa de reportes, con seguridad y costos claros.</p></div></li>
+        <li><span class="step">03</span><div><h3>Construcción</h3><p>Entregas cortas y demostrables. Ves avances reales cada semana.</p></div></li>
+        <li><span class="step">04</span><div><h3>Adopción</h3><p>Documentación, capacitación y soporte para que tu equipo lo use sin depender de mí.</p></div></li>
+      </ol>
+    </section>
+
+    <!-- QUOTE -->
+    <section class="section container statement">
+      <p class="display-sm">
+        No soy la opción más barata. Pero si buscas resultados y datos en los que puedas confiar,
+        <span class="ink">vamos a hablar el mismo idioma.</span>
+      </p>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section container contact" id="contacto">
+      <div>
+        <h2 class="h2">¿Tienes un sistema que no te está dando respuestas?</h2>
+        <p class="lead">Escríbeme y en menos de 48 horas te respondo con una primera propuesta.</p>
+        <ul class="contact-links" id="contact-links"></ul>
+      </div>
+      <form class="card form" id="contact-form" novalidate>
+        <label>Nombre<input name="name" required maxlength="120" autocomplete="name" /></label>
+        <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+        <label>Empresa <span class="muted">(opcional)</span><input name="company" maxlength="160" autocomplete="organization" /></label>
+        <label>¿Qué necesitas?
+          <select name="service">
+            <option value="">Selecciona una opción</option>
+            <option>Reportes Power BI</option>
+            <option>Integración ERP / API</option>
+            <option>Base de datos SQL Server</option>
+            <option>Microsoft Fabric</option>
+            <option>Power Apps</option>
+            <option>Despliegue Docker / Azure</option>
+            <option>Otro</option>
+          </select>
+        </label>
+        <label>Mensaje<textarea name="message" rows="5" required maxlength="4000"></textarea></label>
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <button class="btn btn-primary btn-lg" type="submit">Enviar mensaje</button>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <span>© <span id="year"></span> <span data-profile="name">Tu Nombre</span></span>
+    <span class="muted">Hecho a mano · Publicado en GitHub Pages · Datos en Supabase</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
