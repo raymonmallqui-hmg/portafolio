@@ -109,6 +109,6 @@ Cada cuadro gris con un icono y una etiqueta ("Foto 3", "Captura 2"…) es un ma
 | Casos de estudio | `image_url` de cada proyecto (Supabase o `js/data.js`). Las capturas del detalle ("Captura 1–8", "Antes/Después") están en `js/proyecto.js` |
 | Servicios: línea en arco | `js/catalog.js` → `window.TIMELINE` (título y texto de cada punto) |
 | Servicios: Estrategia / Diseño / Desarrollo | `js/catalog.js` → `window.SERVICE_GROUPS`: `image` reemplaza el objeto animado; `items` son los códigos del catálogo |
-| Labs (~40 cuadros con etiqueta) | `js/config.js` → `labsImages: ["assets/labs/01.jpg", …]`, en orden: primero los 10 grandes, luego los medianos |
+| Labs (~40 cuadros con etiqueta) | `js/config.js` → `labsImages: ["assets/labs/01.jpg", …]`, en orden: primero los 10 grandes, luego los medianos. Si hay menos fotos que cuadros, se repiten en orden |
 
 Los textos en latín ("Lorem ipsum…") son de relleno: búscalos en `js/anim/base.js` (`LOREM`), `js/catalog.js`, `js/proyecto.js` y `js/proyectos.js`.

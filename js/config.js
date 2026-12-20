@@ -16,7 +16,7 @@ window.SITE_CONFIG = {
     brand: "raymonmallqui.studio",
     role: "Consultor en sistemas, datos y automatización",
     // Foto grande de la sección "Quién soy" (inicio). Ej: "assets/raymon.jpg". Vacío = marco gris.
-    photo: "",
+    photo: "assets/yo.jpeg",
     // Resumen que acompaña tu foto en el inicio. Separa párrafos con una línea en blanco.
     bio: "Llevo más de 8 años entre finanzas, operaciones y tecnología. Conecto ERP y CRM con SQL Server, Power BI, Fabric y Power Apps, y los pongo a trabajar con automatizaciones y agentes de IA.\n\nTrabajo directo contigo, sin intermediarios: entiendo el proceso, construyo la solución y la dejo documentada para tu equipo.",
     tagline: "Sistemas, datos y agentes de IA para empresas que quieren decidir con información confiable.",
@@ -44,8 +44,8 @@ window.SITE_CONFIG = {
 
   // Imágenes de la página Labs (labs.html). Cada ruta llena un cuadro del lienzo,
   // en orden, empezando por los cuadros grandes (los cercanos). Si hay menos
-  // rutas que cuadros, el resto queda como marco vacío. Ej: ["assets/labs/01.jpg", …].
-  labsImages: [],
+  // rutas que cuadros, se repiten en orden. Ej: ["assets/labs/01.jpg", …].
+  labsImages: ["assets/rot-01.jpeg", "assets/rot-02.jpeg", "assets/rot-03.jpeg", "assets/rot-04.jpeg", "assets/rot-05.jpeg", "assets/rot-06.jpeg"],
 
   // Testimonio de la página Proyectos: tu propia voz, contando por qué empezaste.
   testimonial: {

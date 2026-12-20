@@ -6,7 +6,8 @@
 //  · Hover: el cuadro crece y pasa al frente (CSS).
 //  · Clic: el cuadro crece hasta el centro (FLIP) y el fondo se desenfoca.
 // Imágenes: SITE_CONFIG.labsImages en js/config.js (en orden: primero los
-// cuadros cercanos, luego los medios). Sin imagen se ve el marco vacío.
+// cuadros cercanos, luego los medios; si hay menos que cuadros, se repiten).
+// Sin imágenes se ve el marco vacío.
 // Detalle de la referencia: docs/ANIMACIONES-REFERENCIA.md, sección 4.
 // ─────────────────────────────────────────────────────────────
 (function () {
@@ -51,7 +52,8 @@
       } else {
         num += 1;
         const label = "Experimento " + String(num).padStart(2, "0");
-        const src = images[imgIndex++] || "";
+        // Si hay menos imágenes que cuadros, se repiten en orden.
+        const src = images.length ? images[imgIndex++ % images.length] : "";
         card.el = document.createElement("button");
         card.el.type = "button";
         card.el.className = "lab-card " + layer;

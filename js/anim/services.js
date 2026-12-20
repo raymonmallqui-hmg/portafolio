@@ -49,16 +49,22 @@
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
       const scene = new T.Scene();
       const camera = new T.PerspectiveCamera(32, 1, 0.1, 100);
-      camera.position.set(0, 0, 8.4);
+      camera.position.set(0, 0, 7.4);
       // Banda de Möbius: un giro de media vuelta a lo largo del anillo.
-      const U = 360, V = 28, R = 1.55, w = 0.62;
+      // Cinta retorcida (bucle infinito): el anillo está acostado (plano XZ)
+      // y la cinta da una vuelta completa sobre sí misma. Al frente y atrás
+      // queda de canto y se ve el cruce delgado del centro; en los extremos
+      // izquierdo y derecho queda de pie y se ve ancha, como en el render.
+      const U = 420, V = 36, R = 1.75, w = 0.78;
       const pos = [], uv = [], idx = [];
       for (let j = 0; j <= V; j++) {
         const v = (j / V) * 2 - 1;
         for (let i = 0; i <= U; i++) {
           const u = (i / U) * Math.PI * 2;
-          const r = R + v * w * Math.cos(u / 2);
-          pos.push(r * Math.cos(u), r * Math.sin(u) * 0.92, v * w * Math.sin(u / 2) * 1.15);
+          const c = Math.cos(u), s2 = Math.sin(u);
+          const rx = Math.sin(u), rz = Math.cos(u); // dirección hacia afuera
+          const off = v * w;
+          pos.push((R + off * c) * rx, off * s2, (R + off * c) * rz);
           uv.push(i / U, j / V);
         }
       }
@@ -74,11 +80,12 @@
       const uni = { uDis: { value: 0 }, uErase: { value: 0 } };
       const mat = new T.ShaderMaterial({
         uniforms: uni, side: T.DoubleSide, transparent: true,
-        vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vV;
+        vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vV; varying vec3 vNo; varying vec3 vR;
           void main(){ vUv = uv; vP = position; vN = normalize(normalMatrix * normal);
+            vNo = normal; float a = uv.x * 6.2831853; vR = vec3(sin(a), 0.0, cos(a));
             vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
         fragmentShader: `uniform float uDis; uniform float uErase;
-          varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vV;
+          varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vV; varying vec3 vNo; varying vec3 vR;
           float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
           float noise(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
             return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
@@ -95,8 +102,36 @@
             float diff = max(dot(n, L), 0.0);
             float fres = pow(1.0 - abs(dot(n, v)), 2.0);
             float spec = pow(max(dot(reflect(-L, n), v), 0.0), 28.0);
-            vec3 base = band(vUv.x * 1.0 + 0.06 * sin(vUv.y * 3.14));
-            vec3 col = base * (0.84 + 0.3 * diff) + spec * 0.3 + fres * 0.18;
+            // Cara "cálida": naranja (izquierda) → coral (frente) → magenta (derecha).
+            // Cara "fría": lavanda azulado. Así se ve el render de referencia.
+            float x = vUv.x;
+            vec3 orange = vec3(0.93, 0.47, 0.07), coral = vec3(0.97, 0.55, 0.52);
+            vec3 magenta = vec3(0.86, 0.22, 0.70), pinkLav = vec3(0.90, 0.55, 0.86);
+            vec3 warm = x < 0.25 ? mix(coral, magenta, x / 0.25)
+                      : x < 0.5 ? mix(magenta, pinkLav, (x - 0.25) / 0.25)
+                      : x < 0.75 ? mix(pinkLav, orange, (x - 0.5) / 0.25)
+                      : mix(orange, coral, (x - 0.75) / 0.25);
+            // Cara interior: lavanda azulado a la izquierda, rosa magenta a la derecha.
+            vec3 cool = mix(vec3(0.64, 0.64, 0.99), vec3(0.93, 0.40, 0.80), smoothstep(-0.2, 0.7, sin(x * 6.2832)));
+            // La cara que mira hacia afuera del anillo (o hacia arriba) es cálida;
+            // la de adentro, fría. Se calcula con la normal que mira a la cámara,
+            // así el color es continuo aunque la cinta de Möbius tenga una sola cara.
+            vec3 nf = normalize(gl_FrontFacing ? vNo : -vNo);
+            float warmness = smoothstep(-0.45, 0.45, dot(nf, vR) + 0.55 * nf.y);
+            vec3 base = mix(cool, warm, warmness);
+            // Luz suave de estudio: difusa envolvente, brillos anchos y borde claro.
+            float wrap = dot(n, L) * 0.5 + 0.5;
+            vec3 H = normalize(L + v);
+            float nh = max(dot(n, H), 0.0);
+            vec3 L2 = normalize(vec3(-0.7, 0.2, 0.6));
+            float nh2 = max(dot(n, normalize(L2 + v)), 0.0);
+            vec3 col = base * (0.58 + 0.5 * wrap);
+            col += vec3(1.0, 0.93, 0.92) * (pow(nh, 70.0) * 0.55 + pow(nh, 9.0) * 0.16 + pow(nh2, 40.0) * 0.3);
+            col = mix(col, vec3(1.0, 0.86, 0.88), pow(1.0 - abs(dot(n, v)), 3.0) * 0.35);
+            // Bordes de la cinta un poco más claros: sugieren grosor.
+            float rim = smoothstep(0.93, 1.0, abs(vUv.y * 2.0 - 1.0));
+            col = mix(col, vec3(1.0, 0.88, 0.86), rim * 0.45);
+            col = clamp(col, 0.0, 1.0);
             // Malla blanca: líneas finas según las coordenadas de la cinta.
             vec2 gv = vec2(vUv.x * 150.0, vUv.y * 9.0);
             vec2 gd = abs(fract(gv - 0.5) - 0.5) / fwidth(gv);
@@ -116,7 +151,7 @@
             gl_FragColor = vec4(c, 1.0); }`,
       });
       const mesh = new T.Mesh(geo, mat);
-      mesh.scale.set(1.3, 1, 1);
+      mesh.scale.set(1.12, 1, 1);
       scene.add(mesh);
       three = { renderer, scene, camera, mesh, uni };
       resize();
@@ -131,7 +166,7 @@
         three.renderer.setSize(W, H, false);
         three.camera.aspect = W / H;
         // En pantallas angostas la cinta se aleja para que quepa.
-        three.camera.position.z = W / H < 1.2 ? 11 : 8.4;
+        three.camera.position.z = W / H < 1.2 ? 10.5 : 7.4;
         three.camera.updateProjectionMatrix();
       }
     };
@@ -197,7 +232,8 @@
           canvas.style.visibility = on ? "visible" : "hidden";
           if (on) {
             uni.uDis.value = rib.dis; uni.uErase.value = rib.erase;
-            mesh.rotation.set(1.18 + rib.tilt * 0.2, rib.spin * 0.7 - 0.25, -0.12 + rib.spin * 0.2);
+            // Vista desde un poco arriba; con el scroll gira despacio y se inclina.
+            mesh.rotation.set(0.22 + rib.tilt * 0.35, -0.14 + rib.spin * 0.5, -0.05 + rib.spin * 0.05);
             renderer.render(scene, camera);
           }
         }
