@@ -76,17 +76,9 @@
 
     ${related.length ? `<section class="section container">
       <div class="related-head"><h2 class="h2" data-split>Otros casos</h2><a href="proyectos.html">Ver todos</a></div>
-      <div class="case-pair">${related.map((r, i) => window.Cases.card(r, false, i ? "3/4" : "16/10")).join("")}</div>
+      <div class="flow"><div class="flow-duo">${related.map((r, i) => window.Cases.card(r, false, i ? "3/4" : "16/10")).join("")}</div></div>
     </section>` : ""}
-
-    <section class="section container">
-      <div class="cta-block">
-        <h2 class="h2" data-split>¿Tienes un proyecto en mente?</h2>
-        <p class="lead">Cuéntame qué necesitas y te respondo con una primera propuesta.</p>
-        <div class="hero-actions center"><a class="btn btn-primary btn-lg" href="contacto.html">Hablemos</a></div>
-        <p class="fine">${esc(cfg.availability || "")}</p>
-      </div>
-    </section>`;
+`;
 
   if (heroFig) {
     heroFig.dataset.src = img || "";

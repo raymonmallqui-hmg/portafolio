@@ -17,22 +17,16 @@
   <header id="site-header"></header>
 
   <main>
-    <!-- MANIFESTO -->
-    <section class="container manifesto">
-      <span class="status"><i></i> Aceptando nuevos clientes</span>
-      <h1 class="display" data-split>
-        Datos que deciden.
-        <span class="grey">Sistemas que no fallan, agentes que trabajan.</span>
-      </h1>
-      <div class="manifesto-side">
-        <div class="hero-actions" style="margin:0">
-          <a class="btn btn-primary btn-lg" href="contacto.html">Cuéntame tu proyecto</a>
-          <a class="btn btn-ghost btn-lg" href="proyectos.html">Ver proyectos</a>
-        </div>
-        <p class="lead" data-split>
-          Soy <strong data-profile="name">Raymon Mallqui</strong>. Conecto tu ERP y tu CRM con SQL Server,
-          Power BI, Fabric y Power Apps, y los pongo a trabajar con automatizaciones y agentes de IA.
-        </p>
+    <!-- ENCABEZADO: frase pequeña arriba a la derecha + titular grande.
+         Edita los textos aquí mismo. -->
+    <section class="container page-hero">
+      <p class="hero-note" data-split>
+        Trabajo con datos y sistemas todos los días, pero lo que de verdad me importa
+        es que tu equipo decida mejor y trabaje menos.
+      </p>
+      <div class="hero-main">
+        <span class="status"><i></i> Aceptando nuevos clientes</span>
+        <h1 class="display xl" data-split>Sistemas bien calibrados. La medida justa de datos y de automatización.</h1>
       </div>
     </section>
 
@@ -51,14 +45,6 @@
         <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 10</span></figure>
         <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 11</span></figure>
         <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 12</span></figure>
-      </div>
-    </section>
-
-    <!-- CLOUD SCENE -->
-    <section class="cloud" id="cloud" aria-label="Tecnologías y proyectos">
-      <div class="cloud-sticky">
-        <p class="cloud-title">ERP · API · SQL Server · Power BI · Fabric · Power Apps · Agentes de IA</p>
-        <div class="cloud-stage"></div>
       </div>
     </section>
 
@@ -98,7 +84,7 @@
       <figure class="ph album-item near" data-src="" style="--x: 78%; --y: 82%"><span class="ph-label">Foto 16</span></figure>
     </section>
 
-    <!-- THESIS -->
+    <!-- FOTO PRINCIPAL: sale del álbum de arriba al hacer scroll (js/anim/about.js). Ruta en data-src. -->
     <section class="section container thesis">
       <figure class="ph thesis-visual" id="thesis-visual" data-src=""><span class="ph-label">Foto principal</span></figure>
       <p data-scrub>
@@ -113,53 +99,24 @@
       <dl class="metric-list" id="metric-list"></dl>
     </section>
 
-    <!-- SERVICES SUMMARY -->
-    <section class="section container" id="servicios">
-      <div class="section-head">
-        <h2 class="h2" data-split>Servicios</h2>
-        <a class="btn btn-ghost" href="servicios.html">Ver todos los servicios ↗</a>
-      </div>
-      <div class="services" id="services"></div>
-    </section>
-
-    <!-- FEATURED PROJECTS -->
+    <!-- PROYECTOS SELECCIONADOS: el primero grande y centrado, los demás más pequeños -->
     <section class="section container">
-      <div class="section-head">
-        <h2 class="h2" data-split>Proyectos destacados</h2>
-        <a class="btn btn-ghost" href="proyectos.html">Todos los proyectos <span id="project-count"></span> ↗</a>
+      <div class="sel-head">
+        <h2 data-split>Proyectos seleccionados.</h2>
+        <a href="proyectos.html">ver todos <span id="project-count"></span></a>
       </div>
-      <div class="stream" id="projects" style="margin-top:0"><p class="muted">Cargando proyectos…</p></div>
+      <div id="projects"><p class="muted">Cargando proyectos…</p></div>
     </section>
 
-    <!-- PROCESS -->
-    <section class="section container split" id="proceso">
-      <h2 class="h2" data-split>Cómo trabajo</h2>
-      <ol class="process">
-        <li><span class="step">01</span><div><h3>Diagnóstico</h3><p>Reviso tus procesos, tu ERP/CRM y qué decisiones necesitas tomar.</p></div></li>
-        <li><span class="step">02</span><div><h3>Arquitectura</h3><p>Diseño el flujo de datos y automatización: API → SQL → reportes y agentes, con seguridad y costos claros.</p></div></li>
-        <li><span class="step">03</span><div><h3>Construcción</h3><p>Entregas cortas y demostrables. Ves avances reales cada semana.</p></div></li>
-        <li><span class="step">04</span><div><h3>Adopción</h3><p>Documentación, capacitación y soporte para que tu equipo lo use sin depender de mí.</p></div></li>
-      </ol>
-    </section>
-
-    <!-- STATEMENT -->
-    <section class="section container statement">
-      <p class="display-sm scrub-display" data-scrub>
-        No soy la opción más barata. Pero si buscas resultados y datos en los que puedas confiar,
-        vamos a hablar el mismo idioma.
-      </p>
-    </section>
-
-    <!-- CTA -->
-    <section class="section container">
-      <div class="cta-block">
-        <h2 class="h2" data-split>¿Tienes un proyecto en mente?</h2>
-        <p class="lead">Cuéntame qué sistema no te está dando respuestas y te propongo un camino concreto.</p>
-        <div class="hero-actions center">
-          <a class="btn btn-primary btn-lg" href="contacto.html">Enviar mensaje</a>
-          <a class="btn btn-ghost btn-lg" href="contacto.html?modo=llamada">Agendar llamada</a>
-        </div>
-        <p class="fine" data-config="availability"></p>
+    <!-- QUIÉN SOY: foto grande + resumen + redes.
+         La foto, el texto y los enlaces se editan en js/config.js → profile (photo, bio, linkedin…). -->
+    <section class="section container me" id="quien-soy">
+      <figure class="ph me-photo blur-in" id="me-photo" data-src=""><span class="ph-label">Tu foto</span></figure>
+      <div class="me-text">
+        <h2 data-split><span data-profile="name">Raymon Mallqui</span></h2>
+        <span class="me-role" data-profile="role"></span>
+        <div id="me-bio"></div>
+        <ul class="me-links" id="me-links"></ul>
       </div>
     </section>
   </main>
@@ -178,5 +135,6 @@
   <script src="js/anim/base.js"></script>
   <script src="js/main.js"></script>
   <script src="js/anim/about.js"></script>
+  <script src="js/anim/bubble.js"></script>
 </body>
 </html>

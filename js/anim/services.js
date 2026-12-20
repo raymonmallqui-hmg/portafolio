@@ -1,9 +1,8 @@
 // ─────────────────────────────────────────────────────────────
 // Servicios (servicios.html)
-//  1. Línea de tiempo: la sección se fija en pantalla; las órbitas se
-//     aplanan en una línea ondulada que avanza en horizontal con el scroll
-//     y marca cada servicio. Al final la línea vuelve a ser órbitas con un
-//     mensaje y un botón.
+//  1. Animación con el scroll: cinta 3D (Three.js) que se disuelve en una
+//     malla, anillos que se ordenan en dos elipses, zoom a una línea en arco
+//     que recorre los servicios y cierre con dos elipses de color.
 //  2. Estrategia / Diseño / Desarrollo: tarjetas que entran desenfocadas y
 //     un objeto de relleno en movimiento continuo (cubo, cápsulas, bandeja).
 // Datos editables: window.TIMELINE y window.SERVICE_GROUPS en js/catalog.js.
@@ -17,24 +16,128 @@
   // El scroll suave del navegador interfiere con las secciones fijadas.
   document.documentElement.style.scrollBehavior = "auto";
 
-  // ── 1. Línea de tiempo ──────────────────────────────────
+  // ── 1. Cinta 3D → órbitas → línea en arco ─────────────
+  // Fases (unidades de la línea de tiempo de GSAP, ligada al scroll):
+  //   0.0–2.0  la cinta (Three.js) gira y se disuelve en una malla blanca
+  //   1.8–2.9  la malla se borra y aparecen anillos finos grises
+  //   2.9–3.7  los anillos se ordenan en dos elipses
+  //   3.7–4.4  zoom: la elipse se vuelve una línea en arco
+  //   4.4–…    la línea avanza por los servicios (window.TIMELINE)
+  //   final    dos elipses de color con un mensaje y un botón
   const sec = document.getElementById("tl");
   if (sec) {
     const pin = sec.querySelector(".tl-pin");
-    const track = sec.querySelector(".tl-track");
-    const lineSvg = sec.querySelector(".tl-line");
+    const canvas = sec.querySelector(".tl-ribbon");
     const orbitsSvg = sec.querySelector(".tl-orbits");
+    const lineSvg = sec.querySelector(".tl-line");
     const list = sec.querySelector(".tl-nodes");
+    const end = sec.querySelector(".tl-end");
     const data = window.TIMELINE || [];
     list.innerHTML = data.map((n) => `<li class="tl-node">
-        <span class="dot" aria-hidden="true"></span><span class="seg" aria-hidden="true"></span>
+        <span class="dot" aria-hidden="true"></span>
         <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>
       </li>`).join("");
     const nodes = [...list.children];
+    const lerp = gsap.utils.interpolate;
 
-    const gradient = (id, w, x0 = 0) => `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x0 + w}" y2="0">
-        <stop offset="0" stop-color="#e04bb5"/><stop offset=".35" stop-color="#f29a73"/>
-        <stop offset=".7" stop-color="#a887f0"/><stop offset="1" stop-color="#3d5be0"/></linearGradient></defs>`;
+    // ── Cinta en Three.js (se carga solo en esta página) ──
+    const rib = { dis: 0, erase: 0, spin: 0, tilt: 0 };
+    let three = null; // { renderer, scene, camera, mesh, uni }
+    let glFailed = false;
+    const loadRibbon = () => import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js").then((T) => {
+      const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      const scene = new T.Scene();
+      const camera = new T.PerspectiveCamera(32, 1, 0.1, 100);
+      camera.position.set(0, 0, 8.4);
+      // Banda de Möbius: un giro de media vuelta a lo largo del anillo.
+      const U = 360, V = 28, R = 1.55, w = 0.62;
+      const pos = [], uv = [], idx = [];
+      for (let j = 0; j <= V; j++) {
+        const v = (j / V) * 2 - 1;
+        for (let i = 0; i <= U; i++) {
+          const u = (i / U) * Math.PI * 2;
+          const r = R + v * w * Math.cos(u / 2);
+          pos.push(r * Math.cos(u), r * Math.sin(u) * 0.92, v * w * Math.sin(u / 2) * 1.15);
+          uv.push(i / U, j / V);
+        }
+      }
+      for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) {
+        const a = j * (U + 1) + i, b = a + U + 1;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+      geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      const uni = { uDis: { value: 0 }, uErase: { value: 0 } };
+      const mat = new T.ShaderMaterial({
+        uniforms: uni, side: T.DoubleSide, transparent: true,
+        vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vV;
+          void main(){ vUv = uv; vP = position; vN = normalize(normalMatrix * normal);
+            vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
+        fragmentShader: `uniform float uDis; uniform float uErase;
+          varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vV;
+          float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+          float noise(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+                       mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
+          float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; } return s; }
+          vec3 band(float u){
+            vec3 c1 = vec3(0.98, 0.52, 0.10), c2 = vec3(0.94, 0.24, 0.72), c3 = vec3(0.63, 0.52, 0.99);
+            float t = fract(u) * 3.0;
+            return t < 1.0 ? mix(c1, c2, t) : t < 2.0 ? mix(c2, c3, t - 1.0) : mix(c3, c1, t - 2.0); }
+          void main(){
+            vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+            vec3 v = normalize(vV);
+            vec3 L = normalize(vec3(0.35, 0.8, 0.7));
+            float diff = max(dot(n, L), 0.0);
+            float fres = pow(1.0 - abs(dot(n, v)), 2.0);
+            float spec = pow(max(dot(reflect(-L, n), v), 0.0), 28.0);
+            vec3 base = band(vUv.x * 1.0 + 0.06 * sin(vUv.y * 3.14));
+            vec3 col = base * (0.84 + 0.3 * diff) + spec * 0.3 + fres * 0.18;
+            // Malla blanca: líneas finas según las coordenadas de la cinta.
+            vec2 gv = vec2(vUv.x * 150.0, vUv.y * 9.0);
+            vec2 gd = abs(fract(gv - 0.5) - 0.5) / fwidth(gv);
+            float ln = 1.0 - min(min(gd.x, gd.y), 1.0);
+            vec3 white = vec3(0.975) * (0.86 + 0.14 * diff) - ln * 0.13;
+            // Disolución con ruido: color → malla, con borde de color intenso.
+            float n1 = fbm(vP * 1.7 + 3.1);
+            float d = uDis * 1.25 - 0.12;
+            float edge = 1.0 - smoothstep(0.0, 0.12, n1 - d);
+            vec3 c = n1 < d ? white : mix(col, base * 1.08, edge * 0.8);
+            // Borrado final: la malla desaparece con bordes de color.
+            float n2 = fbm(vP * 1.4 + 7.3);
+            float e = uErase * 1.25 - 0.12;
+            if (n2 < e) discard;
+            float e2 = 1.0 - smoothstep(0.0, 0.045, n2 - e);
+            c = mix(c, band(vUv.x + 0.33), e2 * step(0.001, uErase));
+            gl_FragColor = vec4(c, 1.0); }`,
+      });
+      const mesh = new T.Mesh(geo, mat);
+      mesh.scale.set(1.3, 1, 1);
+      scene.add(mesh);
+      three = { renderer, scene, camera, mesh, uni };
+      resize();
+      redraw();
+    });
+
+    let W = 0, H = 0;
+    let redraw = () => {};
+    const resize = () => {
+      W = pin.clientWidth; H = pin.clientHeight;
+      if (three) {
+        three.renderer.setSize(W, H, false);
+        three.camera.aspect = W / H;
+        // En pantallas angostas la cinta se aleja para que quepa.
+        three.camera.position.z = W / H < 1.2 ? 11 : 8.4;
+        three.camera.updateProjectionMatrix();
+      }
+    };
+
+    const gradient = (id, x1, x2, stops) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="0" x2="${x2}" y2="0">${stops
+      .map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
 
     gsap.matchMedia().add({
       full: "(min-width: 761px) and (prefers-reduced-motion: no-preference)",
@@ -44,84 +147,143 @@
         sec.classList.add("static");
         return () => sec.classList.remove("static");
       }
+      resize();
+      const cx = W / 2, cy = H * 0.5;
 
-      const W = pin.clientWidth, H = pin.clientHeight;
-      const lineY = H * 0.52;
-      const gap = gsap.utils.clamp(300, 420, W * 0.26);
-      const xs = nodes.map((_, i) => W * 0.6 + i * gap);
-      const trackW = xs[xs.length - 1] + W * 0.8;
-      const distance = trackW - W;
-      const wave = (x, ph) => lineY + 16 * Math.sin(x / 900 * Math.PI * 2 + ph) + 7 * Math.sin(x / 340 * Math.PI * 2 - ph * 1.6);
+      // Anillos: 7 elipses finas que luego se ordenan en 2.
+      const RINGS = [
+        [0.30, 0.17, -8], [0.27, 0.24, 24], [0.25, 0.30, -32], [0.31, 0.12, 4],
+        [0.24, 0.27, 40], [0.29, 0.20, -18], [0.26, 0.15, 12],
+      ].map(([rx, ry, rot], i) => ({ rx: rx * W, ry: ry * H, rot, i }));
+      const TWO = [{ rx: 0.37 * W, ry: 0.19 * H, rot: -8 }, { rx: 0.25 * W, ry: 0.35 * H, rot: -34 }];
+      orbitsSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      orbitsSvg.innerHTML = `<defs>
+          ${gradient("tl-endA", -W * 0.3, W * 0.3, [[0, "#e04bb5"], [0.5, "#c77de8"], [1, "#5d6cf0"]])}
+          ${gradient("tl-endB", -W * 0.2, W * 0.2, [[0, "#f29a73"], [1, "#b9b6c2"]])}
+        </defs>
+        <g class="rings">${RINGS.map(() => `<ellipse pathLength="1" stroke-dasharray="1 1"/>`).join("")}</g>
+        <g class="end-rings"><ellipse stroke="url(#tl-endA)"/><ellipse stroke="url(#tl-endB)"/></g>`;
+      const ringEls = [...orbitsSvg.querySelectorAll(".rings ellipse")];
+      const ringsG = orbitsSvg.querySelector(".rings");
+      const endEls = [...orbitsSvg.querySelectorAll(".end-rings ellipse")];
+      const endG = orbitsSvg.querySelector(".end-rings");
 
-      // Línea larga dentro de la pista que se desplaza.
-      lineSvg.setAttribute("width", trackW);
-      lineSvg.setAttribute("height", H);
-      lineSvg.innerHTML = gradient("tl-grad", trackW) + `<path fill="none" stroke="url(#tl-grad)" stroke-width="1.6" stroke-linecap="round"/>`;
-      const path = lineSvg.querySelector("path");
-      track.style.width = trackW + "px";
+      // Línea en arco: parte de un círculo enorme, fija en pantalla.
+      const markX = W * 0.3;
+      const arcR = W * 2.4, arcCx = W * 0.56, arcCy = cy + arcR;
+      const arcY = (x) => arcCy - Math.sqrt(Math.max(0, arcR * arcR - (x - arcCx) ** 2));
+      let d = "";
+      for (let x = -40; x <= W + 40; x += 16) d += (d ? "L" : "M") + x + " " + arcY(x).toFixed(1);
+      lineSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      lineSvg.innerHTML = `<defs>
+          ${gradient("tl-grad", 0, markX, [[0, "#e04bb5"], [0.5, "#f29a73"], [1, "#a887f0"]])}
+          <clipPath id="tl-past"><rect x="-50" y="0" width="${markX + 50}" height="${H}"/></clipPath>
+          <clipPath id="tl-next"><rect x="${markX}" y="0" width="${W + 50}" height="${H}"/></clipPath>
+        </defs>
+        <path d="${d}" fill="none" stroke="#dcdbe2" stroke-width="1.3" clip-path="url(#tl-next)"/>
+        <path d="${d}" fill="none" stroke="url(#tl-grad)" stroke-width="1.6" clip-path="url(#tl-past)"/>
+        <path class="tl-seg" fill="none" stroke="#4a55e8" stroke-width="2.2" stroke-linecap="round"/>
+        <circle class="tl-mark" cx="${markX}" cy="${arcY(markX)}" r="3.6" fill="#3d4fe0"/>`;
+      const seg = lineSvg.querySelector(".tl-seg");
 
-      // Órbitas fijas al centro de la pantalla.
-      orbitsSvg.setAttribute("width", W);
-      orbitsSvg.setAttribute("height", H);
-      // Las elipses están centradas en (0,0) dentro de un grupo trasladado,
-      // así giran sobre su propio centro sin depender de getBBox.
-      orbitsSvg.innerHTML = gradient("tl-orb", W, -W / 2) + `<g transform="translate(${W / 2} ${lineY})">` + [0, 1, 2].map(() =>
-        `<ellipse cx="0" cy="0" rx="${W * 0.44}" ry="0" stroke="url(#tl-orb)"/>`).join("") + "</g>";
-      const ellipses = [...orbitsSvg.querySelectorAll("ellipse")];
-      // GSAP anima estos objetos y update() los escribe en el SVG.
-      const orb = [0, 1, 2].map(() => ({ ry: 0, rot: 0, o: 1 }));
-      const end = sec.querySelector(".tl-end");
+      const gap = gsap.utils.clamp(260, 380, W * 0.24);
+      const st = { draw: 0, conv: 0, zoom: 0, line: 0, prog: -0.6, endv: 0 };
 
       const update = () => {
-        const tx = gsap.getProperty(track, "x");
-        const ph = tl.progress() * 6;
-        let d = "";
-        for (let x = 0; x <= trackW; x += 12) d += (x ? "L" : "M") + x + " " + wave(x, ph).toFixed(1);
-        path.setAttribute("d", d);
-        ellipses.forEach((e, i) => {
-          e.setAttribute("ry", Math.max(0, orb[i].ry).toFixed(1));
-          e.setAttribute("transform", `rotate(${orb[i].rot.toFixed(2)})`);
-          e.style.opacity = orb[i].o;
+        // Cinta
+        if (three) {
+          const { mesh, uni, renderer, scene, camera } = three;
+          const on = rib.erase < 1;
+          canvas.style.visibility = on ? "visible" : "hidden";
+          if (on) {
+            uni.uDis.value = rib.dis; uni.uErase.value = rib.erase;
+            mesh.rotation.set(1.18 + rib.tilt * 0.2, rib.spin * 0.7 - 0.25, -0.12 + rib.spin * 0.2);
+            renderer.render(scene, camera);
+          }
+        }
+        // Anillos: se dibujan, se ordenan en dos y hacen zoom.
+        const draw = glFailed ? 1 : st.draw;
+        ringEls.forEach((e, i) => {
+          const r = RINGS[i], t = TWO[i % 2];
+          const k = st.conv;
+          e.setAttribute("rx", lerp(r.rx, t.rx, k).toFixed(1));
+          e.setAttribute("ry", lerp(r.ry, t.ry, k).toFixed(1));
+          e.setAttribute("transform", `translate(${cx} ${cy}) rotate(${lerp(r.rot, t.rot, k).toFixed(2)})`);
+          e.style.strokeDashoffset = (1 - gsap.utils.clamp(0, 1, draw * 1.4 - i * 0.06)).toFixed(3);
+          e.style.opacity = i < 2 ? 1 : 1 - k;
         });
+        const z = 1 + st.zoom * st.zoom * 7;
+        ringsG.setAttribute("transform", `translate(${cx} ${cy}) scale(${z.toFixed(3)}) translate(${-cx} ${-cy})`);
+        ringsG.style.opacity = (draw > 0 ? 1 : 0) * (1 - gsap.utils.clamp(0, 1, (st.zoom - 0.55) / 0.45));
+        // Línea y servicios
+        lineSvg.style.opacity = st.line;
+        list.style.opacity = st.line;
+        const p = st.prog;
         let active = -1;
-        xs.forEach((x, i) => { if (x + tx < W * 0.68) active = i; });
         nodes.forEach((li, i) => {
-          const sx = xs[i] + tx;
-          li.style.transform = `translate(${xs[i]}px, ${wave(xs[i], ph)}px)`;
-          li.classList.toggle("on", i === active);
-          // Los que salen por la izquierda se desvanecen; los que vienen, tenues.
-          li.style.opacity = sx < W * 0.04 ? 0 : sx > W * 0.8 ? 0.45 : 1;
+          const x = markX + (i - p) * gap - 6;
+          if (x <= markX + 1) active = i;
+          li._x = x;
         });
+        nodes.forEach((li, i) => {
+          const x = li._x;
+          li.style.transform = `translate(${x.toFixed(1)}px, ${arcY(x).toFixed(1)}px)`;
+          const state = i === active ? "on" : i < active ? "past" : "next";
+          li.dataset.state = state;
+          const dist = Math.abs(i - p);
+          li.style.opacity = state === "on" ? 1 : state === "past" ? Math.max(0, 0.6 - (active - i) * 0.4) : Math.max(0, 0.75 - (dist - 1) * 0.18);
+          li.style.filter = state === "on" ? "none" : `blur(${state === "past" ? 2.5 : Math.min(2, dist * 0.5).toFixed(1)}px)`;
+        });
+        // Segmento azul entre el servicio activo y el punto de avance.
+        if (active >= 0) {
+          const x0 = nodes[active]._x;
+          let sd = "";
+          for (let x = x0; x <= markX; x += 6) sd += (sd ? "L" : "M") + x.toFixed(1) + " " + arcY(x).toFixed(1);
+          seg.setAttribute("d", sd + `L${markX} ${arcY(markX).toFixed(1)}`);
+        } else seg.setAttribute("d", "");
+        // Cierre: dos elipses de color con el mensaje.
+        const ev = st.endv, s = lerp(2.6, 1, ev);
+        endEls.forEach((e, i) => {
+          const t = i ? { rx: 0.21 * W, ry: 0.36 * H, rot: -32 } : { rx: 0.32 * W, ry: 0.23 * H, rot: -10 };
+          e.setAttribute("rx", (t.rx * s).toFixed(1));
+          e.setAttribute("ry", (t.ry * s).toFixed(1));
+          e.setAttribute("transform", `translate(${cx} ${cy}) rotate(${t.rot})`);
+        });
+        endG.style.opacity = ev;
       };
 
-      const D = (distance / W) * 1.4; // duración relativa del recorrido
+      const D = Math.max(3, nodes.length * 0.55);
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         onUpdate: update,
         scrollTrigger: {
-          trigger: sec, pin, start: "top top", end: () => "+=" + Math.round(distance + H * 1.8),
+          trigger: sec, pin, start: "top top", end: () => "+=" + Math.round(H * 0.75 * (6.8 + D)),
           scrub: 0.8, invalidateOnRefresh: true,
         },
       });
-      // Entrada: las órbitas se aplanan hasta volverse la línea.
-      tl.fromTo(orb, { ry: (i) => H * [0.3, 0.22, 0.14][i], rot: (i) => [-14, 20, 6][i] },
-        { ry: 0, rot: 0, duration: 1, ease: "power2.inOut" }, 0)
-        .fromTo(lineSvg, { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.8)
-        .fromTo(orbitsSvg, { opacity: 1 }, { opacity: 0, duration: 0.15 }, 0.95)
-        .fromTo(list, { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.85)
-        // Recorrido horizontal por los servicios.
-        .fromTo(track, { x: 0 }, { x: -distance, duration: D }, 1)
-        // Salida: la línea vuelve a ser dos órbitas con el mensaje al centro.
-        .to([lineSvg, list], { opacity: 0, duration: 0.25 }, 1 + D)
-        .to(orbitsSvg, { opacity: 1, duration: 0.2 }, 1 + D)
-        .to(orb[0], { ry: H * 0.3, rot: -6, duration: 1.1, ease: "power2.inOut" }, 1 + D)
-        .to(orb[1], { ry: H * 0.3, rot: -24, duration: 1.1, ease: "power2.inOut" }, 1 + D)
-        .to(orb[2], { o: 0, duration: 0.3 }, 1 + D)
-        .fromTo(end, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.5 }, 1.6 + D)
-        .to({}, { duration: 0.4 });
+      tl.to(rib, { spin: 1, duration: 2.9 }, 0)
+        .to(rib, { tilt: 1, duration: 1.6, ease: "power1.inOut" }, 1.3)
+        .to(rib, { dis: 1, duration: 1.6 }, 0.4)
+        .to(rib, { erase: 1, duration: 1.1, ease: "power1.in" }, 1.8)
+        .to(st, { draw: 1, duration: 1.0, ease: "power1.out" }, 2.0)
+        .to(st, { conv: 1, duration: 0.8, ease: "power2.inOut" }, 2.9)
+        .to(st, { zoom: 1, duration: 0.8, ease: "power2.in" }, 3.7)
+        .to(st, { line: 1, duration: 0.3 }, 4.2)
+        .to(st, { prog: nodes.length - 0.4, duration: D }, 4.4)
+        .to(st, { line: 0, duration: 0.3 }, 4.4 + D)
+        .to(st, { endv: 1, duration: 0.8, ease: "power2.out" }, 4.5 + D)
+        .fromTo(end, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4 }, 5.0 + D)
+        .to({}, { duration: 0.6 });
+      redraw = update;
+      if (!three && !glFailed) loadRibbon().catch(() => { glFailed = true; canvas.style.display = "none"; redraw(); });
       update();
-
-      return () => { gsap.set([track, lineSvg, orbitsSvg, end, list, ...nodes], { clearProps: "all" }); };
+      const onResize = () => { resize(); update(); };
+      addEventListener("resize", onResize);
+      return () => {
+        removeEventListener("resize", onResize);
+        redraw = () => {};
+        gsap.set([end, list, lineSvg, ...nodes], { clearProps: "all" });
+      };
     });
   }
 

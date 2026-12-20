@@ -130,23 +130,25 @@ window.FAQ = [
   { q: "¿Cómo cobras?", a: "Por proyecto cerrado, por bolsa de horas o con soporte mensual. Después del diagnóstico te doy un precio fijo para el alcance acordado, sin sorpresas." },
   { q: "¿Qué pasa con la seguridad de mis datos?", a: "Trabajo con accesos de mínimo privilegio, credenciales en bóvedas seguras y registros de auditoría. Los agentes de IA solo ven lo que cada usuario tiene permitido." },
   { q: "¿Capacitas a mi equipo?", a: "Sí. Cada entrega incluye documentación y sesiones de capacitación para que tu equipo pueda usar y mantener la solución sin depender de mí." },
+  { q: "¿Qué es un agente de IA?", a: "Un asistente que entiende preguntas en lenguaje normal y responde o actúa usando la información de tu empresa: por ejemplo, \"¿cuánto vendimos ayer en Lima?\" o \"registra esta factura\"." },
+  { q: "¿Qué es un tablero de Power BI?", a: "Una pantalla con tus indicadores clave que se actualiza sola. En lugar de armar reportes en Excel cada semana, abres el tablero y ves cómo va el negocio." },
 ];
 
 // ── Línea de tiempo de Servicios (servicios.html) ─────────────
 // Cada punto de la línea: título y una descripción corta (texto de relleno).
 window.TIMELINE = [
-  { title: "Agentes de IA", text: "Lorem ipsum dolor sit amet, consectetur." },
-  { title: "ERP y contabilidad", text: "Integer posuere erat a ante venenatis." },
-  { title: "CRM", text: "Curabitur blandit tempus porttitor." },
-  { title: "Automatización", text: "Nullam quis risus eget urna mollis." },
-  { title: "Integraciones y APIs", text: "Donec ullamcorper nulla non metus." },
-  { title: "SQL Server", text: "Vestibulum id ligula porta felis euismod." },
-  { title: "Power BI", text: "Maecenas faucibus mollis interdum." },
-  { title: "Microsoft Fabric", text: "Cras mattis consectetur purus sit amet." },
-  { title: "Power Apps", text: "Aenean lacinia bibendum nulla sed." },
-  { title: "Docker y Azure", text: "Etiam porta sem malesuada magna." },
-  { title: "Capacitación", text: "Sed posuere consectetur est at lobortis." },
-  { title: "Soporte continuo", text: "Fusce dapibus, tellus ac cursus commodo." },
+  { title: "Agentes de IA", text: "Respuestas al instante sobre tus propios datos." },
+  { title: "ERP y contabilidad", text: "Cierres más rápidos y sin planillas sueltas." },
+  { title: "CRM", text: "Cada cliente y oportunidad en un solo lugar." },
+  { title: "Automatización", text: "Las tareas repetitivas se hacen solas." },
+  { title: "Integraciones y APIs", text: "Tus sistemas por fin se hablan entre sí." },
+  { title: "SQL Server", text: "Una sola fuente de verdad para la empresa." },
+  { title: "Power BI", text: "Tableros que se leen en un minuto." },
+  { title: "Microsoft Fabric", text: "Datos listos para crecer contigo." },
+  { title: "Power Apps", text: "Apps a medida para el día a día." },
+  { title: "Docker y Azure", text: "Procesos que corren solos y con registro." },
+  { title: "Capacitación", text: "Tu equipo usa y mantiene lo que construimos." },
+  { title: "Soporte continuo", text: "Mejoras cada mes, sin empezar de cero." },
 ];
 
 // ── Tarjetas Estrategia / Diseño / Desarrollo (servicios.html) ─

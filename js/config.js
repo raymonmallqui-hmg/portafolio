@@ -12,7 +12,15 @@ window.SITE_CONFIG = {
 
   profile: {
     name: "Raymon Mallqui",
-    brand: "raymonmallqui",
+    // Marca: lo que va antes del primer punto sale en negrita ("raymonmallqui" + ".studio").
+    brand: "raymonmallqui.studio",
+    role: "Consultor en sistemas, datos y automatización",
+    // Foto grande de la sección "Quién soy" (inicio). Ej: "assets/raymon.jpg". Vacío = marco gris.
+    photo: "",
+    // Resumen que acompaña tu foto en el inicio. Separa párrafos con una línea en blanco.
+    bio: "Llevo más de 8 años entre finanzas, operaciones y tecnología. Conecto ERP y CRM con SQL Server, Power BI, Fabric y Power Apps, y los pongo a trabajar con automatizaciones y agentes de IA.\n\nTrabajo directo contigo, sin intermediarios: entiendo el proceso, construyo la solución y la dejo documentada para tu equipo.",
+    tagline: "Sistemas, datos y agentes de IA para empresas que quieren decidir con información confiable.",
+    instagram: "", // ej: "https://www.instagram.com/tu-usuario"
     email: "tu-correo@ejemplo.com",
     linkedin: "https://www.linkedin.com/in/tu-usuario",
     github: "https://github.com/tu-usuario",
@@ -33,15 +41,51 @@ window.SITE_CONFIG = {
     minHoursNotice: 12,                // anticipación mínima
   },
 
-  // Imágenes opcionales para la nube animada del inicio (fotos tuyas o capturas de tus
-  // reportes). Ponlas en assets/ y escribe aquí sus rutas: ["assets/foto1.jpg", …].
-  // Si está vacío, se usan ilustraciones generadas.
-  cloudImages: [],
 
   // Imágenes de la página Labs (labs.html). Cada ruta llena un cuadro del lienzo,
   // en orden, empezando por los cuadros grandes (los cercanos). Si hay menos
   // rutas que cuadros, el resto queda como marco vacío. Ej: ["assets/labs/01.jpg", …].
   labsImages: [],
+
+  // Testimonio de la página Proyectos: tu propia voz, contando por qué empezaste.
+  testimonial: {
+    quote: "Empecé este estudio porque vi demasiadas empresas decidiendo con reportes armados a mano y sistemas que no se hablaban. Quise ser la persona que une el ERP, los datos y la automatización, de principio a fin.",
+    role: "Fundador de raymonmallqui.studio",
+  },
+
+  // Pie de página: llamado a la acción que se repite en todas las páginas.
+  footerCta: {
+    title: "¿Tienes un proyecto en mente?",
+    text: "Cuéntame qué sistema no te está dando respuestas y veamos cómo convertir tus datos en decisiones.",
+    button: "Hablemos",
+    note: "Llamada de 30 minutos para conocernos. Sin compromiso, solo una buena conversación.",
+  },
+
+  // Precios (página Servicios → "Elige cómo trabajamos juntos").
+  // ← EDITA AQUÍ los montos, la moneda y lo que incluye cada plan.
+  pricing: {
+    currency: "USD",
+    monthly: {
+      title: "Acompañamiento mensual",
+      popular: "El más elegido",
+      text: "Un equipo de una persona, dedicado a tu negocio cada mes, con prioridades que puedes cambiar.",
+      label: "Pago mensual fijo",
+      button: "Hablemos",
+      // Dos niveles: el botón de arriba de la tarjeta cambia entre ellos.
+      tiers: [
+        { name: "Esencial", price: 450, features: ["Reportes y tableros en Power BI", "Una línea de trabajo a la vez", "Reunión de avance cada 2 semanas", "Soporte por correo y WhatsApp", "Entregas en 3 a 5 días", "Cambios ilimitados"] },
+        { name: "Completo", price: 890, features: ["Todo lo de Esencial", "Integraciones API → SQL Server", "Automatizaciones y agentes de IA", "Reunión de avance semanal", "Entregas en 2 a 3 días", "Prioridad en soporte"] },
+      ],
+    },
+    project: {
+      title: "Proyecto a medida",
+      text: "Un proyecto con un objetivo claro: un tablero, una integración o un agente. Acordamos alcance, plazo y forma de pago.",
+      label: "Desde",
+      price: 1200,
+      button: "Hablemos",
+      features: ["Diagnóstico inicial incluido", "Una sola persona responsable de punta a punta", "Pago por hitos", "Precio cerrado o por horas", "Alcance y fechas definidos", "Entrega con documentación y capacitación"],
+    },
+  },
 
   metrics: [
     { value: "8+", label: "Años trabajando con ERP, CRM y procesos contables" },

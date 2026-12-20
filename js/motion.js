@@ -6,7 +6,6 @@
 //  · .blur-in      imágenes que entran desenfocadas y se enfocan
 //  · [data-count]  números que cuentan hacia arriba
 //  · [data-cursor] círculo "↗" que sigue al mouse sobre tarjetas
-//  · #cloud        nube de tarjetas 3D guiada por el scroll
 //  · Indicador deslizante del menú y regla lateral tipo dock
 // ─────────────────────────────────────────────────────────────
 (function () {
@@ -229,76 +228,6 @@
     request();
   }
 
-  // ── Floating card cloud (home) ────────────────────────────
-  function initCloud() {
-    const sec = document.getElementById("cloud");
-    if (!sec) return;
-    const stage = sec.querySelector(".cloud-stage");
-    const title = sec.querySelector(".cloud-title");
-    const cfg = window.SITE_CONFIG || {};
-    const images = (cfg.cloudImages || []).filter(Boolean);
-    const kinds = ["bars", "agent", "nodes", "layers", "flow", "sync"];
-    const labels = ["Power BI", "Agente IA", "Docker · Azure", "Fabric", "Power Apps", "CRM ↔ ERP", "SQL Server", "API", "Power Automate", "ERP", "Copilot", "Excel avanzado"];
-    const N = 12;
-    // Fixed pseudo-random layout so every visit looks the same.
-    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const cards = Array.from({ length: N }, (_, i) => {
-      const el = document.createElement("div");
-      el.className = "cloud-card" + (i === 0 ? " hero-card" : "") + (i % 4 === 1 ? " dark" : "") + (i % 5 === 3 ? " blue" : "");
-      const img = images[i % (images.length || 1)];
-      el.innerHTML = img
-        ? `<img src="${img}" alt="" loading="lazy" />`
-        : (i % 3 === 2
-            ? `<div class="cloud-label"><small>${String(i + 1).padStart(2, "0")}</small>${labels[i]}</div>`
-            : window.App.visual(kinds[i % kinds.length]));
-      stage.appendChild(el);
-      const ang = (i / N) * Math.PI * 2 - Math.PI / 2;
-      return {
-        el,
-        // scattered position (vw / vh from center), depth 0..1
-        sx: (rnd() - 0.5) * 120, sy: (rnd() - 0.5) * 95, depth: rnd(),
-        // ring position
-        ang, rot: (rnd() - 0.5) * 10,
-      };
-    });
-    // Hero card always starts near the center-front.
-    Object.assign(cards[0], { sx: 4, sy: 6, depth: 0.95 });
-
-    onScroll.push(() => {
-      const r = sec.getBoundingClientRect();
-      const total = sec.offsetHeight - innerHeight;
-      const p = reduce ? 1 : clamp(-r.top / total);
-      const vw = innerWidth / 100, vh = innerHeight / 100;
-      const ringR = Math.min(innerWidth, innerHeight) * 0.26;
-      const a = easeInOut(clamp(p / 0.45));          // scattered → ring
-      const b = easeInOut(clamp((p - 0.45) / 0.25)); // ring tightens
-      const c = easeInOut(clamp((p - 0.7) / 0.3));   // hero grows, others fade
-      title.style.opacity = 1 - clamp(p / 0.25);
-      title.style.transform = `translateY(${-p * 80}px)`;
-      cards.forEach((k, i) => {
-        const sx = k.sx * vw, sy = k.sy * vh;
-        const rr = ringR * (1 - b * 0.35);
-        const rx = Math.cos(k.ang + p * 0.6) * rr, ry = Math.sin(k.ang + p * 0.6) * rr;
-        let x = lerp(sx, rx, a), y = lerp(sy, ry, a);
-        let s = lerp(0.55 + k.depth * 0.75, 0.42 - b * 0.08, a);
-        let blur = lerp((1 - k.depth) * 7, 0, a);
-        let op = lerp(0.35 + k.depth * 0.65, 1, a);
-        let rot = lerp(k.rot, 0, a);
-        if (i === 0) {
-          x = lerp(x, 0, c); y = lerp(y, 0, c); s = lerp(s, 1.7, c); blur = 0; op = 1;
-        } else {
-          op *= 1 - c; s *= 1 - c * 0.4;
-          x = lerp(x, x * 1.6, c); y = lerp(y, y * 1.6, c);
-        }
-        k.el.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${s}) rotate(${rot}deg)`;
-        k.el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none";
-        k.el.style.opacity = op.toFixed(3);
-        k.el.style.zIndex = i === 0 ? 20 : Math.round(k.depth * 10);
-      });
-    });
-    request();
-  }
-
   // ── Public API ────────────────────────────────────────────
   function refresh(root = document) {
     initSplit(root);
@@ -311,6 +240,5 @@
 
   initNavIndicator();
   initRuler();
-  initCloud();
   refresh();
 })();

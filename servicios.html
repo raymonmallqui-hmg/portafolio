@@ -17,27 +17,25 @@
   <header id="site-header"></header>
 
   <main>
-    <section class="section hero container center-text">
-      <span class="status"><i></i> Aceptando nuevos clientes</span>
-      <h1 class="display center" data-split>Un solo responsable para sistemas, datos y automatización.</h1>
-      <p class="lead center" data-split>
+    <!-- HERO: bloque centrado en la pantalla, texto alineado a la izquierda -->
+    <section class="container hero-left">
+      <span class="status"><i></i> Aceptando nuevos proyectos</span>
+      <h1 class="display xl" data-split>Un solo responsable para sistemas, datos y automatización.</h1>
+      <p class="lead" data-split>
         Desde el proceso contable en tu ERP hasta el agente de IA que responde a tu equipo.
-        Trabajo como una extensión de tu empresa, no como un proveedor más.
+        Trabajo como una extensión de tu empresa: sin intermediarios, sin traspasos entre proveedores.
       </p>
-      <div class="hero-actions center">
-        <a class="btn btn-primary btn-lg" href="contacto.html">Hablemos de tu proyecto</a>
-      </div>
-      <ul class="toolbox" id="toolbox" aria-label="Herramientas"></ul>
+      <div class="hero-actions"><a class="btn btn-primary btn-lg" href="contacto.html">Hablemos</a></div>
     </section>
 
-    <!-- LÍNEA DE TIEMPO: se fija en pantalla y avanza en horizontal con el scroll -->
+    <!-- ANIMACIÓN CON EL SCROLL (js/anim/services.js):
+         cinta 3D → malla → órbitas → línea en arco con los servicios → cierre -->
     <section class="tl" id="tl" aria-label="Servicios en línea de tiempo">
       <div class="tl-pin">
+        <canvas class="tl-ribbon" aria-hidden="true"></canvas>
         <svg class="tl-orbits" aria-hidden="true"></svg>
-        <div class="tl-track">
-          <svg class="tl-line" aria-hidden="true"></svg>
-          <ol class="tl-nodes" id="tl-nodes"></ol>
-        </div>
+        <svg class="tl-line" aria-hidden="true"></svg>
+        <ol class="tl-nodes" id="tl-nodes"></ol>
         <div class="tl-end">
           <p>Un solo responsable. Desde la primera decisión hasta la siguiente versión.</p>
           <a class="btn btn-primary btn-lg" href="contacto.html">Hablemos</a>
@@ -51,59 +49,30 @@
       <div id="svc-cards"></div>
     </section>
 
-    <!-- SCROLL-DRIVEN PIPELINE -->
-    <section class="section container pipeline" aria-label="Cómo se conecta todo">
-      <div class="pipeline-visual" aria-hidden="true">
-        <div class="pipeline-stage" id="pipeline-stage"></div>
-      </div>
-      <ol class="pipeline-steps" id="pipeline-steps">
-        <li data-step="0"><span class="step">01</span><h3>Origen: ERP y CRM</h3><p>Ventas, compras, inventario y contabilidad viven en tus sistemas. Primero entiendo el proceso, luego los datos.</p></li>
-        <li data-step="1"><span class="step">02</span><h3>Extracción con API</h3><p>Un servicio en Docker sobre Azure extrae la información de forma programada, segura y con registro de cada ejecución.</p></li>
-        <li data-step="2"><span class="step">03</span><h3>Modelo en SQL Server</h3><p>Los datos se limpian y se modelan para reporting: una sola fuente de verdad para toda la empresa.</p></li>
-        <li data-step="3"><span class="step">04</span><h3>Reportes y apps</h3><p>Power BI, Fabric y Power Apps convierten esa base en tableros y aplicaciones que tu equipo usa a diario.</p></li>
-        <li data-step="4"><span class="step">05</span><h3>Automatización y agentes de IA</h3><p>Flujos y agentes actúan sobre los datos: alertan, aprueban, registran y responden preguntas en lenguaje natural.</p></li>
-      </ol>
+    <!-- PRECIOS: se editan en js/config.js → pricing -->
+    <section class="section container pricing" id="precios" aria-label="Precios">
+      <h2 class="h2 pricing-title" data-split>Elige cómo trabajamos juntos.</h2>
+      <div class="price-grid" id="pricing"></div>
     </section>
 
-    <!-- CATALOG -->
-    <section class="section container">
-      <div class="section-head">
-        <h2 class="h2" data-split>Todo lo que puedo hacer por ti</h2>
-        <p class="muted">Cada servicio incluye diagnóstico, construcción, documentación y capacitación.</p>
-      </div>
-      <div class="catalog" id="catalog"></div>
-    </section>
-
-    <!-- ENGAGEMENT -->
-    <section class="section container">
-      <div class="section-head">
-        <h2 class="h2" data-split>Formas de trabajar juntos</h2>
-        <p class="muted">Elige la que mejor encaje con tu equipo y tu presupuesto.</p>
-      </div>
-      <div class="services three" id="engagement"></div>
-    </section>
-
-    <!-- FAQ -->
+    <!-- PREGUNTAS FRECUENTES: se editan en js/catalog.js → FAQ -->
     <section class="section container faq">
       <div class="faq-side">
         <span class="badge">Preguntas frecuentes</span>
-        <h2 class="h2" data-split>Respuestas antes de la llamada</h2>
-        <p class="muted">¿No encuentras tu respuesta? <a href="contacto.html">Escríbeme</a> o <a href="contacto.html?modo=llamada">agenda una llamada</a>.</p>
+        <h2 class="faq-title" data-split>Respuestas antes de la llamada.</h2>
+        <div class="faq-avatars" id="faq-avatars"></div>
+        <p>¿No encuentras tu respuesta?<br />Escríbeme por <a href="contacto.html">mensaje</a> o simplemente <a href="contacto.html?modo=llamada">agenda una llamada</a>.</p>
       </div>
       <ul class="faq-list" id="faq"></ul>
     </section>
 
-    <!-- CTA -->
+    <!-- PROYECTOS SELECCIONADOS -->
     <section class="section container">
-      <div class="cta-block">
-        <h2 class="h2" data-split>¿Qué proceso te gustaría dejar de hacer a mano?</h2>
-        <p class="lead">En una llamada de 30 minutos revisamos tu caso y te digo qué automatizaría primero.</p>
-        <div class="hero-actions center">
-          <a class="btn btn-primary btn-lg" href="contacto.html?modo=llamada">Agendar llamada</a>
-          <a class="btn btn-ghost btn-lg" href="contacto.html">Enviar mensaje</a>
-        </div>
-        <p class="fine" data-config="availability"></p>
+      <div class="sel-head">
+        <h2 data-split>Proyectos seleccionados.</h2>
+        <a href="proyectos.html">ver todos <span id="project-count"></span></a>
       </div>
+      <div id="svc-projects"></div>
     </section>
   </main>
 
@@ -121,6 +90,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/env.js" onerror="void 0"></script>
   <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
   <script src="js/catalog.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/motion.js"></script>
@@ -129,5 +99,6 @@
   <script src="js/anim/base.js"></script>
   <script src="js/servicios.js"></script>
   <script src="js/anim/services.js"></script>
+  <script src="js/anim/bubble.js"></script>
 </body>
 </html>

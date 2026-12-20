@@ -1,28 +1,33 @@
-// Página de inicio
+// Página de inicio (Sobre mí)
 (async function () {
   "use strict";
-  const { cfg, esc, observeReveals, loadProjects } = window.App;
+  const { profile, esc, safeUrl, observeReveals, loadProjects } = window.App;
   const $ = (s) => document.querySelector(s);
-
-  document.querySelectorAll('[data-config="availability"]').forEach((el) => (el.textContent = cfg.availability || ""));
+  const cfg = window.App.cfg;
 
   $("#metric-list").innerHTML = (cfg.metrics || [])
     .map((m) => `<div class="reveal"><dt data-count>${esc(m.value)}</dt><dd>${esc(m.label)}</dd></div>`)
     .join("");
 
-  $("#services").innerHTML = (window.SERVICE_CATALOG || [])
-    .map((s) => `<a class="card service reveal" href="servicios.html#${esc(s.code.toLowerCase())}">
-        <span class="icon">${esc(s.code)}</span>
-        <h3>${esc(s.title)}</h3>
-        <p>${esc(s.description)}</p>
-      </a>`)
+  // Quién soy: foto, resumen y redes (js/config.js → profile).
+  const photo = $("#me-photo");
+  if (photo && profile.photo) photo.dataset.src = profile.photo;
+  $("#me-bio").innerHTML = String(profile.bio || "").split(/\n\s*\n/).filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join("");
+  const links = [
+    ["LinkedIn", profile.linkedin], ["GitHub", profile.github], ["Instagram", profile.instagram],
+    ["WhatsApp", profile.whatsapp && "https://wa.me/" + String(profile.whatsapp).replace(/\D/g, "")],
+    ["Email", profile.email && "mailto:" + profile.email],
+  ];
+  $("#me-links").innerHTML = links
+    .map(([l, h]) => { const u = h && safeUrl(h); return u ? `<li><a href="${esc(u)}" ${u.startsWith("mailto:") ? "" : 'target="_blank" rel="noopener"'}>${esc(l)}</a></li>` : ""; })
     .join("");
 
+  // Proyectos seleccionados: hasta 4, el primero grande y centrado.
   const projects = await loadProjects();
   $("#project-count").textContent = `[${projects.length}]`;
-  const top = projects.slice(0, 3);
+  const top = projects.slice(0, 4);
   $("#projects").innerHTML = top.length
-    ? window.Cases.card(top[0], true) + (top.length > 1 ? `<div class="case-pair">${top.slice(1).map((p) => window.Cases.card(p, false)).join("")}</div>` : "")
+    ? window.Cases.flow(top.map((p) => ({ p })))
     : `<p class="muted">Pronto agregaré proyectos aquí.</p>`;
 
   window.Anim?.hydrate();

@@ -26,9 +26,12 @@
     { id: "about", label: "Sobre mí", href: "index.html" },
     { id: "proyectos", label: "Proyectos", href: "proyectos.html" },
     { id: "servicios", label: "Servicios", href: "servicios.html" },
-    { id: "labs", label: "Labs", href: "labs.html" },
-    { id: "proceso", label: "Proceso", href: "index.html#proceso" },
+    { id: "labs", label: "Laboratorio", href: "labs.html" },
   ];
+  // "raymonmallqui.studio" → <b>raymonmallqui</b>.studio
+  const brandText = profile.brand || "tu.marca";
+  const dot = brandText.indexOf(".");
+  const brandHtml = dot > 0 ? `<b>${esc(brandText.slice(0, dot))}</b>${esc(brandText.slice(dot))}` : `<b>${esc(brandText)}</b>`;
   const header = document.getElementById("site-header");
   if (header) {
     header.innerHTML = `
@@ -38,10 +41,7 @@
       </a>
       <div class="nav-wrap">
         <nav class="nav" aria-label="Principal">
-          <a class="logo" href="index.html">
-            <span class="logo-mark" aria-hidden="true"></span>
-            <span>${esc(profile.brand || "tu.marca")}</span>
-          </a>
+          <a class="logo" href="index.html" aria-label="${esc(brandText)}: inicio">${brandHtml}</a>
           <div class="nav-right">
             <ul class="seg nav-links">
               ${nav.map((n, i) => `<li><a href="${n.href}" class="${n.id === page ? "active" : ""}" ${n.id === page ? 'aria-current="page"' : ""}>
@@ -54,33 +54,78 @@
   }
 
   // ── Footer ────────────────────────────────────────────────
+  // Llamado a la acción (todas las páginas menos Contacto), resumen con IA,
+  // correo, redes y la marca gigante con efecto burbuja (js/anim/bubble.js).
   const footer = document.getElementById("site-footer");
   if (footer) {
-    const links = [];
-    if (profile.email) links.push(["Email", "mailto:" + profile.email]);
-    if (profile.linkedin) links.push(["LinkedIn", profile.linkedin]);
-    if (profile.github) links.push(["GitHub", profile.github]);
-    if (profile.whatsapp) links.push(["WhatsApp", "https://wa.me/" + String(profile.whatsapp).replace(/\D/g, "")]);
+    const socials = [];
+    if (profile.linkedin) socials.push(["LinkedIn", profile.linkedin]);
+    if (profile.github) socials.push(["GitHub", profile.github]);
+    if (profile.instagram) socials.push(["Instagram", profile.instagram]);
+    if (profile.whatsapp) socials.push(["WhatsApp", "https://wa.me/" + String(profile.whatsapp).replace(/\D/g, "")]);
+    const cta = cfg.footerCta || {};
+    // Enlaces "Explora un resumen con IA": abren cada asistente con una pregunta sobre este sitio.
+    const site = location.origin + location.pathname.replace(/[^/]*$/, "");
+    const ask = encodeURIComponent(`Resume en pocas líneas qué ofrece ${site} (${profile.name || brandText}: ${profile.role || "sistemas, datos y automatización"}) y para qué tipo de empresa es.`);
+    const ai = [
+      ["ChatGPT", `https://chatgpt.com/?q=${ask}`, '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M4.6 7.8l14.8 8.4M4.6 16.2l14.8-8.4"/>'],
+      ["Claude", `https://claude.ai/new?q=${ask}`, '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>'],
+      ["Perplexity", `https://www.perplexity.ai/search?q=${ask}`, '<path d="M12 3v18M5 7h14v10H5zM5 7l7 5 7-5M5 17l7-5 7 5"/>'],
+      ["Google IA", `https://www.google.com/search?udm=50&q=${ask}`, '<path d="M12 2.5c.6 5.2 4.3 8.9 9.5 9.5-5.2.6-8.9 4.3-9.5 9.5-.6-5.2-4.3-8.9-9.5-9.5 5.2-.6 8.9-4.3 9.5-9.5z"/>'],
+      ["Grok", `https://grok.com/?q=${ask}`, '<circle cx="12" cy="12" r="7.5"/><path d="M5 19 19 5"/>'],
+    ];
     footer.innerHTML = `
-      <div class="container footer-grid">
-        <div>
-          <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"></span><span>${esc(profile.brand || "tu.marca")}</span></a>
-          <p class="muted footer-note">Sistemas, datos, automatización y agentes de IA para empresas que quieren decidir con información confiable.</p>
-          ${profile.email ? `<a class="footer-mail" href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>` : ""}
+      ${page !== "contacto" ? `<section class="container foot-cta">
+        <h2 data-split>${esc(cta.title || "¿Tienes un proyecto en mente?")}</h2>
+        <p class="foot-sub">${esc(cta.text || "")}</p>
+        <a class="btn btn-primary btn-lg" href="contacto.html">${esc(cta.button || "Hablemos")}</a>
+        <p class="fine">${esc(cta.note || "")}</p>
+      </section>` : ""}
+      <div class="container foot-grid">
+        <div class="foot-ai">
+          <p>Explora un resumen con IA</p>
+          <ul>${ai.map(([n, u, d]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener" aria-label="Resumir este sitio con ${esc(n)}" title="${esc(n)}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></a></li>`).join("")}</ul>
         </div>
-        <ul class="footer-cols">
-          <li><a href="proyectos.html">Proyectos ↗</a></li>
-          <li><a href="servicios.html">Servicios ↗</a></li>
-          <li><a href="labs.html">Labs ↗</a></li>
-          <li><a href="contacto.html">Contacto ↗</a></li>
-          ${links.map(([l, h]) => { const u = safeUrl(h); return u ? `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a></li>` : ""; }).join("")}
-        </ul>
+        ${profile.email ? `<a class="foot-mail" href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>` : "<span></span>"}
+        <div class="foot-brand"><strong>${esc(brandText)}</strong><span>${esc(profile.tagline || "")}</span></div>
+        <ul class="foot-social">${socials.map(([l, h]) => { const u = safeUrl(h); return u ? `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>` : ""; }).join("")}</ul>
       </div>
-      <div class="container footer-bottom">
-        <span>© ${new Date().getFullYear()} ${esc(profile.name || "Tu Nombre")}</span>
-        <span class="muted">Publicado en GitHub Pages · Datos en Supabase</span>
+      <div class="container foot-bottom">
+        <nav aria-label="Pie de página">${nav.map((n) => `<a href="${n.href}">${esc(n.label)}</a>`).join("")}<a href="contacto.html">Hablemos</a></nav>
+        <span>© ${new Date().getFullYear()} ${esc(brandText)}. Hecho por una persona, acelerado con IA.</span>
       </div>
-      <div class="watermark" aria-hidden="true">${esc(profile.brand || "tu.marca")}</div>`;
+      <div class="watermark" id="watermark" aria-hidden="true">
+        <svg viewBox="0 0 1600 250" preserveAspectRatio="xMidYMax meet">
+          <defs>
+            <filter id="wm-bubble" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="1600" height="250" color-interpolation-filters="sRGB">
+              <feFlood flood-color="rgb(128,128,128)" result="neutral"/>
+              <feImage id="wm-map" x="-400" y="-400" width="1" height="1" preserveAspectRatio="none" result="lens"/>
+              <feMerge result="map"><feMergeNode in="neutral"/><feMergeNode in="lens"/></feMerge>
+              <feDisplacementMap id="wm-disp" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+          </defs>
+          <text x="800" y="232" text-anchor="middle" font-size="236" filter="url(#wm-bubble)">${esc(brandText)}</text>
+          <circle class="bubble-ring" id="wm-ring" cx="-400" cy="-400" r="0"/>
+        </svg>
+      </div>`;
+  }
+
+  // La marca gigante ocupa todo el ancho: el viewBox se ajusta al tamaño real del texto.
+  const wm = document.querySelector("#watermark svg");
+  if (wm) {
+    const fit = () => {
+      const t = wm.querySelector("text");
+      const b = t.getBBox();
+      if (!b.width) return;
+      const pad = 20;
+      wm.setAttribute("viewBox", `${b.x - pad} ${b.y + b.height * 0.12} ${b.width + pad * 2} ${b.height * 0.88}`);
+      const f = wm.querySelector("filter");
+      f.setAttribute("x", b.x - 200); f.setAttribute("y", b.y - 200);
+      f.setAttribute("width", b.width + 400); f.setAttribute("height", b.height + 400);
+    };
+    fit();
+    document.fonts?.ready.then(fit);
   }
 
   // Fill [data-profile] placeholders
@@ -188,9 +233,32 @@
         </div>
       </a>`;
     },
+    // Lista centrada y escalonada como la referencia: grande centrada → par
+    // (horizontal pequeña + vertical más abajo) → mediana centrada → par invertido…
+    // items: [{ p: proyecto } | { html, ar? } | { html, solo: true } (bloque a ancho de texto, p. ej. testimonio)]
+    flow(items) {
+      const one = (it, ar) => it.html !== undefined ? it.html.replace("{AR}", ar) : this.card(it.p, false, ar);
+      const pattern = ["lead", "duo", "mid", "duo flip"];
+      let out = "", i = 0, k = 0;
+      while (i < items.length) {
+        const it = items[i];
+        if (it.solo) { out += `<div class="flow-quote">${it.html}</div>`; i += 1; continue; }
+        const kind = pattern[k % pattern.length]; k += 1;
+        const next = items[i + 1];
+        if (kind.startsWith("duo") && next && !next.solo) {
+          const flip = kind.endsWith("flip");
+          out += `<div class="flow-duo ${flip ? "flip" : ""}">${one(it, flip ? "3/4" : "16/10")}${one(next, flip ? "16/10" : "3/4")}</div>`;
+          i += 2;
+        } else {
+          out += `<div class="flow-${kind === "mid" ? "mid" : "lead"}">${one(it, "16/9")}</div>`;
+          i += 1;
+        }
+      }
+      return `<div class="flow">${out}</div>`;
+    },
   };
 
-  window.App = { cfg, profile, sb, esc, safeUrl, observeReveals, visual, loadProjects, projectUrl };
+  window.App = { cfg, profile, brandText, sb, esc, safeUrl, observeReveals, visual, loadProjects, projectUrl };
 
   document.querySelectorAll(".section > .h2, .section-head, .prose, .process li, .display-sm, .tile, .reveal-me")
     .forEach((el) => el.classList.add("reveal"));

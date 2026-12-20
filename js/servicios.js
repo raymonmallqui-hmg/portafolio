@@ -1,35 +1,13 @@
 // Página de servicios
-(function () {
+(async function () {
   "use strict";
-  const { cfg, esc, observeReveals } = window.App;
+  const { cfg, esc, profile, observeReveals, loadProjects } = window.App;
   const $ = (s) => document.querySelector(s);
   const catalog = window.SERVICE_CATALOG || [];
 
-  document.querySelectorAll('[data-config="availability"]').forEach((el) => (el.textContent = cfg.availability || ""));
-  $("#toolbox").innerHTML = (window.TOOLBOX || []).map((t) => `<li>${esc(t)}</li>`).join("");
-
-  // ── Catalog cards ─────────────────────────────────────────
-  $("#catalog").innerHTML = catalog
-    .map((s, i) => `<article class="card catalog-item reveal" id="${esc(s.code.toLowerCase())}" data-i="${i}" tabindex="0" role="button" aria-haspopup="dialog">
-        <div class="catalog-head">
-          <span class="icon">${esc(s.code)}</span>
-          <span class="catalog-index">${String(i + 1).padStart(2, "0")}</span>
-        </div>
-        <h3>${esc(s.title)}</h3>
-        <p>${esc(s.description)}</p>
-        <ul class="features">${s.features.slice(0, 3).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
-        <span class="catalog-more">Ver detalle <span>+</span></span>
-      </article>`)
-    .join("");
-
-  $("#engagement").innerHTML = (window.ENGAGEMENT_MODELS || [])
-    .map((m, i) => `<article class="card service reveal">
-        <span class="icon">${String(i + 1).padStart(2, "0")}</span>
-        <h3>${esc(m.title)}</h3><p>${esc(m.description)}</p>
-      </article>`)
-    .join("");
-
-  // ── Drawer ────────────────────────────────────────────────
+  // ── Panel lateral de cada servicio ──────────────────────
+  // Se abre desde los botones "+ Servicio" de las tarjetas Estrategia /
+  // Diseño / Desarrollo, o con un enlace directo: servicios.html#ia
   const drawer = $("#drawer");
   let lastFocus = null;
   // Ilustración de líneas que se dibuja al abrir el panel (ver css/anim.css).
@@ -70,15 +48,6 @@
     history.replaceState(null, "", location.pathname + location.search);
     lastFocus?.focus?.();
   }
-  $("#catalog").addEventListener("click", (e) => {
-    const card = e.target.closest(".catalog-item");
-    if (card) openDrawer(Number(card.dataset.i));
-  });
-  $("#catalog").addEventListener("keydown", (e) => {
-    const card = e.target.closest(".catalog-item");
-    if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDrawer(Number(card.dataset.i)); }
-  });
-  // Botones de las tarjetas Estrategia / Diseño / Desarrollo.
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-open-service]");
     if (!b) return;
@@ -89,10 +58,52 @@
   $("#drawer-backdrop").addEventListener("click", closeDrawer);
   addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("drawer-open")) closeDrawer(); });
 
-  // ── FAQ accordion ─────────────────────────────────────────
+  // ── Precios (js/config.js → pricing) ────────────────────
+  const pr = cfg.pricing || {};
+  const money = (n) => (typeof n === "number" ? n.toLocaleString("es-PE") : esc(n)) + " " + esc(pr.currency || "USD");
+  const checks = (list) => `<ul class="price-feats">${(list || []).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>`;
+  const m = pr.monthly, pj = pr.project;
+  if (m || pj) {
+    $("#pricing").innerHTML = `
+      ${m ? `<article class="price-card popular">
+        <div class="price-flag">${esc(m.popular || "El más elegido")}</div>
+        <div class="price-body">
+          <h3>${esc(m.title)}</h3><p>${esc(m.text)}</p>
+          ${(m.tiers || []).length > 1 ? `<div class="price-toggle" role="tablist">${m.tiers.map((t, i) =>
+            `<button type="button" role="tab" aria-selected="${i === 0}" data-tier="${i}">${esc(t.name)}</button>`).join("")}<span class="knob" aria-hidden="true"></span></div>` : ""}
+          <div class="price-tier">${checks(m.tiers?.[0]?.features)}</div>
+          <div class="price-foot"><div><small>${esc(m.label)}</small><strong class="price-amount">${money(m.tiers?.[0]?.price ?? "")}</strong></div>
+            <a class="btn btn-primary" href="contacto.html">${esc(m.button || "Hablemos")}</a></div>
+        </div>
+      </article>` : ""}
+      ${pj ? `<article class="price-card">
+        <div class="price-body">
+          <h3>${esc(pj.title)}</h3><p>${esc(pj.text)}</p>
+          ${checks(pj.features)}
+          <div class="price-foot"><div><small>${esc(pj.label)}</small><strong>${money(pj.price)}</strong></div>
+            <a class="btn btn-primary" href="contacto.html">${esc(pj.button || "Hablemos")}</a></div>
+        </div>
+      </article>` : ""}`;
+    const card = $("#pricing .price-card.popular");
+    card?.querySelector(".price-toggle")?.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tier]");
+      if (!b) return;
+      const i = Number(b.dataset.tier), t = m.tiers[i];
+      card.querySelectorAll("[data-tier]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      card.querySelector(".price-toggle").style.setProperty("--i", i);
+      const tier = card.querySelector(".price-tier"), amount = card.querySelector(".price-amount");
+      const swap = () => { tier.innerHTML = checks(t.features); amount.textContent = money(t.price); };
+      if (window.gsap && !window.Anim?.reduce) {
+        gsap.to([tier, amount], { opacity: 0, y: 6, duration: 0.18, onComplete: () => { swap(); gsap.to([tier, amount], { opacity: 1, y: 0, duration: 0.3 }); } });
+      } else swap();
+    });
+  }
+
+  // ── Preguntas frecuentes (js/catalog.js → FAQ) ──────────
+  $("#faq-avatars").innerHTML = `<figure class="ph faq-avatar" data-src="${esc(profile.photo || "")}"><span class="ph-label">Foto</span></figure>`;
   $("#faq").innerHTML = (window.FAQ || [])
     .map((f, i) => `<li class="faq-item">
-        <button class="faq-q" aria-expanded="false" aria-controls="faq-a-${i}" id="faq-q-${i}">${esc(f.q)}<span class="pm" aria-hidden="true">+</span></button>
+        <button class="faq-q" aria-expanded="false" aria-controls="faq-a-${i}" id="faq-q-${i}"><em>${String(i + 1).padStart(2, "0")}</em><span>${esc(f.q)}</span><span class="pm" aria-hidden="true"></span></button>
         <div class="faq-a" id="faq-a-${i}" role="region" aria-labelledby="faq-q-${i}"><div><p>${esc(f.a)}</p></div></div>
       </li>`)
     .join("");
@@ -106,34 +117,22 @@
     q.setAttribute("aria-expanded", String(open));
   });
 
-  // ── Pipeline visual that follows the scroll ───────────────
-  const nodes = [["ERP · CRM", "dark"], ["API", "light"], ["SQL Server", "light"], ["Power BI · Apps", "light"], ["Agente IA", "blue"]];
-  const stage = $("#pipeline-stage");
-  stage.innerHTML = nodes
-    .map(([label, tone], i) => `<div class="pnode ${tone}" data-node="${i}"><span>${String(i + 1).padStart(2, "0")}</span>${esc(label)}</div>`)
-    .join('<div class="plink" aria-hidden="true"></div>');
-  const steps = [...document.querySelectorAll("#pipeline-steps li")];
-  const setActive = (n) => {
-    steps.forEach((li) => li.classList.toggle("active", Number(li.dataset.step) === n));
-    stage.querySelectorAll(".pnode").forEach((el) => {
-      const i = Number(el.dataset.node);
-      el.classList.toggle("on", i <= n);
-      el.classList.toggle("current", i === n);
-    });
-    stage.querySelectorAll(".plink").forEach((el, i) => el.classList.toggle("on", i < n));
-  };
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) setActive(Number(en.target.dataset.step)); });
-    }, { rootMargin: "-45% 0px -45% 0px" });
-    steps.forEach((li) => io.observe(li));
-  }
-  setActive(0);
-
-  // Deep link: servicios.html#ia opens that service.
+  // Enlace directo: servicios.html#ia abre ese servicio.
   const hashIdx = catalog.findIndex((s) => "#" + s.code.toLowerCase() === location.hash);
-  if (hashIdx >= 0) { $("#catalog").children[hashIdx].scrollIntoView({ block: "center" }); setTimeout(() => openDrawer(hashIdx), 700); }
+  if (hashIdx >= 0) setTimeout(() => openDrawer(hashIdx), 500);
 
   observeReveals();
   window.Motion.refresh();
+
+  // ── Proyectos seleccionados ─────────────────────────────
+  const projects = await loadProjects();
+  $("#project-count").textContent = `[${projects.length}]`;
+  const top = projects.slice(0, 3);
+  $("#svc-projects").innerHTML = top.length
+    ? window.Cases.flow(top.map((p) => ({ p })))
+    : `<p class="muted">Pronto agregaré proyectos aquí.</p>`;
+  window.Anim?.hydrate();
+  observeReveals();
+  window.Motion.refresh();
+  window.ScrollTrigger?.refresh();
 })();

@@ -17,36 +17,20 @@
   <header id="site-header"></header>
 
   <main>
-    <section class="section hero container hero-split">
-      <h1 class="display" data-split>Cada proyecto une negocio y tecnología <em class="serif">para decidir mejor.</em></h1>
-      <p class="lead" data-scrub>
-        Una selección de integraciones, reportes, aplicaciones y agentes que he construido.
-        Cada uno empezó con un problema real del negocio, no con una herramienta.
+    <!-- ENCABEZADO: frase pequeña a la derecha + titular. Edita los textos aquí. -->
+    <section class="container page-hero">
+      <p class="hero-note" data-split>
+        Combino datos, procesos y tecnología. Cada proyecto deja a una empresa
+        decidiendo con información en la que puede confiar.
       </p>
-    </section>
-
-    <section class="container">
-      <div class="filters" id="filters" role="tablist" aria-label="Filtrar proyectos"></div>
-    </section>
-
-    <section class="container stream" id="stream">
-      <p class="muted">Cargando proyectos…</p>
-    </section>
-
-    <section class="section container">
-      <p class="caption-center">Herramientas con las que trabajo a diario</p>
-      <ul class="toolbox wide" id="toolbox"></ul>
-    </section>
-
-    <section class="section container">
-      <div class="cta-block">
-        <h2 class="h2" data-split>¿Tienes un proyecto en mente?</h2>
-        <p class="lead">Cuéntame qué necesitas y te respondo con una primera propuesta.</p>
-        <div class="hero-actions center">
-          <a class="btn btn-primary btn-lg" href="contacto.html">Hablemos</a>
-        </div>
-        <p class="fine" data-config="availability"></p>
+      <div class="hero-main">
+        <h1 class="display xl" data-split>Cada proyecto une negocio y datos para crear decisiones más claras.</h1>
       </div>
+    </section>
+
+    <!-- LISTA: grande centrada → par escalonado → testimonio → mediana… (js/proyectos.js) -->
+    <section class="container" id="stream">
+      <p class="muted">Cargando proyectos…</p>
     </section>
   </main>
 
@@ -63,5 +47,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
   <script src="js/anim/base.js"></script>
   <script src="js/proyectos.js"></script>
+  <script src="js/anim/bubble.js"></script>
 </body>
 </html>
