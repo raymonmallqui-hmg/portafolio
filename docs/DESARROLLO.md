@@ -72,6 +72,8 @@ Si el repositorio se llama `<usuario>.github.io`, la URL será `https://<usuario
 
 Todas están en `js/motion.js` y `css/motion.css`, sin librerías externas, y respetan la opción del sistema "reducir movimiento".
 
+El análisis detallado del video de referencia (About, Case Studies, Services y Labs) y la elección de tecnología están en [`ANIMACIONES-REFERENCIA.md`](ANIMACIONES-REFERENCIA.md).
+
 | Atributo / clase | Efecto |
 |---|---|
 | `data-split` | El texto aparece palabra por palabra |
