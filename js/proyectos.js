@@ -10,13 +10,24 @@
   const all = await loadProjects();
   let active = "Todos";
 
-  function principle() {
-    return `<aside class="card breakout reveal">
-      <span class="badge">Cómo pienso</span>
-      <p class="quote" data-scrub>Primero entiendo el proceso del negocio. Después elijo la herramienta.
-        Así cada reporte, integración o agente resuelve algo que de verdad importa.</p>
-      <p class="muted">${esc((cfg.profile || {}).name || "")} · Consultor freelance</p>
+  // Bloques de relleno intercalados en la lista (cámbialos por tu contenido).
+  const L = (window.Anim && window.Anim.LOREM) || [""];
+  function testimonial() {
+    return `<aside class="case-quote reveal">
+      <span class="badge">Testimonio</span>
+      <p class="quote">${esc(L[0])}</p>
+      <div class="quote-by">
+        <figure class="ph" data-src=""></figure>
+        <div><strong>Nombre Apellido</strong><small>Cargo · Empresa de ejemplo</small></div>
+      </div>
     </aside>`;
+  }
+  function comingSoon(wide, ar) {
+    return `<div class="case case-soon reveal ${wide ? "wide" : ""} ${ar === "3/4" ? "tall" : ""}">
+      <figure class="ph case-visual blur-in" data-src="" style="--ar: ${ar}"><span class="ph-label">Imagen del proyecto</span></figure>
+      <span class="soon-pill">Próximamente</span>
+      <div class="case-meta"><div><span class="project-cat">Cliente de ejemplo</span><h3>Lorem ipsum dolor sit amet, consectetur adipiscing</h3></div></div>
+    </div>`;
   }
 
   function render() {
@@ -28,17 +39,35 @@
     const list = active === "Todos" ? all : all.filter((p) => p.category === active);
     if (!list.length) { $("#stream").innerHTML = `<p class="muted">Pronto agregaré proyectos aquí.</p>`; return; }
 
-    // Pattern: wide, pair, wide, pair…
-    let html = "", i = 0, wide = true;
-    while (i < list.length) {
-      if (wide || i === list.length - 1) { html += window.Cases.card(list[i], true); i += 1; }
-      else { html += `<div class="case-pair">${window.Cases.card(list[i], false)}${window.Cases.card(list[i + 1], false)}</div>`; i += 2; }
-      wide = !wide;
-      if (i === 1 && list.length > 2 && active === "Todos") html += principle();
+    // Zigzag: una tarjeta ancha y luego un par desfasado en altura, que alterna
+    // tarjetas horizontales y verticales. En "Todos" se intercalan el testimonio
+    // y una tarjeta "Próximamente".
+    const items = list.map((p) => ({ p }));
+    if (active === "Todos") {
+      items.splice(Math.min(3, items.length), 0, { quote: true });
+      items.push({ soon: true });
+    }
+    const one = (it, wide, ar) => it.quote ? testimonial() : it.soon ? comingSoon(wide, ar) : window.Cases.card(it.p, wide, ar);
+    // Filas: ancha, par, par, ancha, par, par… (el testimonio nunca va a lo ancho).
+    let html = "", i = 0, row = 0, pair = 0;
+    while (i < items.length) {
+      const left = items.length - i;
+      const wide = (row % 3 === 0 && !items[i].quote) || left === 1;
+      if (wide) {
+        html += one(items[i], true, "2/1"); i += 1;
+      } else {
+        const flip = pair % 2 === 1;
+        const ars = flip ? ["3/4", "16/10"] : ["16/10", "3/4"];
+        html += `<div class="case-pair ${flip ? "flip" : ""}">${one(items[i], false, ars[0])}${one(items[i + 1], false, ars[1])}</div>`;
+        i += 2; pair += 1;
+      }
+      row += 1;
     }
     $("#stream").innerHTML = html;
+    window.Anim?.hydrate($("#stream"));
     observeReveals();
     window.Motion.refresh($("#stream"));
+    window.ScrollTrigger?.refresh();
   }
 
   $("#filters").addEventListener("click", (e) => {

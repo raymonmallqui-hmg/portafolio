@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/motion.css" />
+  <link rel="stylesheet" href="css/anim.css" />
 </head>
 <body data-page="servicios">
   <div class="ambient" aria-hidden="true"></div>
@@ -27,6 +28,27 @@
         <a class="btn btn-primary btn-lg" href="contacto.html">Hablemos de tu proyecto</a>
       </div>
       <ul class="toolbox" id="toolbox" aria-label="Herramientas"></ul>
+    </section>
+
+    <!-- LÍNEA DE TIEMPO: se fija en pantalla y avanza en horizontal con el scroll -->
+    <section class="tl" id="tl" aria-label="Servicios en línea de tiempo">
+      <div class="tl-pin">
+        <svg class="tl-orbits" aria-hidden="true"></svg>
+        <div class="tl-track">
+          <svg class="tl-line" aria-hidden="true"></svg>
+          <ol class="tl-nodes" id="tl-nodes"></ol>
+        </div>
+        <div class="tl-end">
+          <p>Un solo responsable. Desde la primera decisión hasta la siguiente versión.</p>
+          <a class="btn btn-primary btn-lg" href="contacto.html">Hablemos</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESTRATEGIA · DISEÑO · DESARROLLO -->
+    <section class="section container svc-cards" aria-label="Estrategia, diseño y desarrollo">
+      <h2 class="h2 svc-cards-title" data-split>Estrategia, diseño y desarrollo. <span class="grey">Juntos desde el primer día.</span></h2>
+      <div id="svc-cards"></div>
     </section>
 
     <!-- SCROLL-DRIVEN PIPELINE -->
@@ -102,6 +124,10 @@
   <script src="js/catalog.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/motion.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+  <script src="js/anim/base.js"></script>
   <script src="js/servicios.js"></script>
+  <script src="js/anim/services.js"></script>
 </body>
 </html>

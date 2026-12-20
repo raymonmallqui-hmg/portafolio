@@ -26,6 +26,7 @@
     { id: "about", label: "Sobre mí", href: "index.html" },
     { id: "proyectos", label: "Proyectos", href: "proyectos.html" },
     { id: "servicios", label: "Servicios", href: "servicios.html" },
+    { id: "labs", label: "Labs", href: "labs.html" },
     { id: "proceso", label: "Proceso", href: "index.html#proceso" },
   ];
   const header = document.getElementById("site-header");
@@ -70,6 +71,7 @@
         <ul class="footer-cols">
           <li><a href="proyectos.html">Proyectos ↗</a></li>
           <li><a href="servicios.html">Servicios ↗</a></li>
+          <li><a href="labs.html">Labs ↗</a></li>
           <li><a href="contacto.html">Contacto ↗</a></li>
           ${links.map(([l, h]) => { const u = safeUrl(h); return u ? `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a></li>` : ""; }).join("")}
         </ul>
@@ -164,18 +166,25 @@
   const projectUrl = (p) => `proyecto.html?id=${encodeURIComponent(p.id)}`;
 
   // Shared case-study card (home + proyectos + related).
+  // La imagen es un cuadro vacío (.ph); si el proyecto tiene image_url se muestra la foto.
+  // ar: proporción del cuadro, p. ej. "16/10" (horizontal) o "3/4" (vertical).
   window.Cases = {
-    card(p, wide) {
+    card(p, wide, ar) {
       const img = p.image_url && safeUrl(p.image_url);
-      return `<a class="case reveal ${wide ? "wide" : ""}" href="${projectUrl(p)}">
-        <div class="case-visual blur-in" data-cursor>${img ? `<img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" />` : visual(p.visual)}</div>
+      const ratio = ar || (wide ? "2/1" : "4/3");
+      const [rw, rh] = ratio.split("/").map(Number);
+      const tall = rh > rw ? "tall" : "";
+      return `<a class="case reveal ${wide ? "wide" : ""} ${tall}" href="${projectUrl(p)}" data-case-id="${esc(p.id)}">
+        <figure class="ph case-visual blur-in" data-cursor data-src="${img ? esc(img) : ""}" style="--ar: ${esc(ratio)}">
+          <span class="ph-label">Imagen del proyecto</span>
+        </figure>
         <div class="case-meta">
           <div>
             <span class="project-cat">${esc(p.category)}</span>
             <h3>${esc(p.title)}</h3>
             ${wide ? `<p>${esc(p.summary)}</p>` : ""}
           </div>
-          <div class="case-side"><span class="badge">${esc(p.industry || (p.tags || [])[0] || "")}</span></div>
+          <div class="case-side"><span class="badge dark">${esc(p.industry || (p.tags || [])[0] || "")}</span></div>
         </div>
       </a>`;
     },

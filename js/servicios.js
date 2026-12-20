@@ -32,12 +32,15 @@
   // ── Drawer ────────────────────────────────────────────────
   const drawer = $("#drawer");
   let lastFocus = null;
+  // Ilustración de líneas que se dibuja al abrir el panel (ver css/anim.css).
   const orbitArt = (code) => `<svg viewBox="0 0 400 225" aria-hidden="true">
-      <g class="orbit"><ellipse cx="200" cy="112" rx="150" ry="52" fill="none" stroke="#19171b" stroke-opacity=".35"/></g>
-      <g class="orbit r"><ellipse cx="200" cy="112" rx="120" ry="70" fill="none" stroke="#19171b" stroke-opacity=".25" transform="rotate(-18 200 112)"/>
-        <circle cx="320" cy="112" r="6" fill="#1935d9"/></g>
-      <circle cx="200" cy="112" r="30" fill="#fff" stroke="#19171b" stroke-opacity=".2"/>
-      <text x="200" y="117" text-anchor="middle" font-family="Geist,sans-serif" font-size="14" font-weight="600" fill="#1935d9">${esc(code)}</text>
+      <ellipse class="draw" pathLength="1" cx="200" cy="112" rx="150" ry="52" fill="none" stroke="#19171b" stroke-opacity=".35"/>
+      <ellipse class="draw d2" pathLength="1" cx="200" cy="112" rx="120" ry="70" fill="none" stroke="#19171b" stroke-opacity=".25" transform="rotate(-18 200 112)"/>
+      <path class="draw d3" pathLength="1" d="M70 150 C 120 150, 130 120, 165 118 S 215 95, 240 92 S 290 70, 318 70" fill="none" stroke="#1935d9" stroke-width="2" stroke-linecap="round"/>
+      <circle class="pop" cx="70" cy="150" r="4" fill="#19171b"/>
+      <circle class="pop" cx="318" cy="70" r="14" fill="#fff" stroke="#19171b" stroke-opacity=".35"/>
+      <circle class="pop" cx="318" cy="70" r="7" fill="none" stroke="#1935d9" stroke-width="2"/>
+      <text x="200" y="200" text-anchor="middle" font-family="Geist,sans-serif" font-size="13" font-weight="600" fill="#1935d9">${esc(code)}</text>
     </svg>`;
 
   function openDrawer(i) {
@@ -74,6 +77,13 @@
   $("#catalog").addEventListener("keydown", (e) => {
     const card = e.target.closest(".catalog-item");
     if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDrawer(Number(card.dataset.i)); }
+  });
+  // Botones de las tarjetas Estrategia / Diseño / Desarrollo.
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-open-service]");
+    if (!b) return;
+    const i = catalog.findIndex((s) => s.code === b.dataset.openService);
+    if (i >= 0) openDrawer(i);
   });
   $("#drawer-close").addEventListener("click", closeDrawer);
   $("#drawer-backdrop").addEventListener("click", closeDrawer);

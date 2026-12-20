@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>raymonmallqui · Labs · Experimentos y exploraciones</title>
+  <meta name="description" content="Labs: experimentos visuales, prototipos y exploraciones fuera de los proyectos de clientes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/motion.css" />
+  <link rel="stylesheet" href="css/anim.css" />
+</head>
+<body data-page="labs" class="labs-page">
+  <div class="ambient ambient-low" aria-hidden="true"></div>
+  <header id="site-header"></header>
+
+  <main>
+    <h1 class="visually-hidden">Labs</h1>
+    <!-- Lienzo infinito: arrastra o usa la rueda para moverte.
+         Los cuadros se generan en js/anim/labs.js; sus imágenes vienen de
+         SITE_CONFIG.labsImages (js/config.js). -->
+    <section class="labs" id="labs" tabindex="0" aria-label="Lienzo de experimentos. Arrastra, usa la rueda o las flechas para explorar.">
+      <p class="labs-word" aria-hidden="true">Labs</p>
+      <div class="labs-world" id="labs-world"></div>
+    </section>
+    <p class="labs-hint" id="labs-hint">Arrastra para explorar</p>
+
+    <div class="labs-modal" id="labs-modal" role="dialog" aria-modal="true" aria-label="Vista ampliada">
+      <div class="labs-modal-backdrop"></div>
+      <div class="labs-modal-box" id="labs-modal-box"></div>
+      <button class="labs-close" id="labs-close" type="button" aria-label="Cerrar">×</button>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/env.js" onerror="void 0"></script>
+  <script src="js/config.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Draggable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/InertiaPlugin.min.js"></script>
+  <script src="js/anim/base.js"></script>
+  <script src="js/anim/labs.js"></script>
+</body>
+</html>

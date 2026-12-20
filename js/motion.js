@@ -33,13 +33,24 @@
   veil.setAttribute("aria-hidden", "true");
   veil.innerHTML = `<span class="veil-brand">${[...brand].map((c, i) => `<i style="--i:${i}">${c}</i>`).join("")}</span>`;
   document.body.appendChild(veil);
-  if (reduce || sessionStorage.getItem("veil-seen-" + location.pathname) === "1" && performance.getEntriesByType("navigation")[0]?.type === "back_forward") {
+  // Llegada desde una tarjeta de proyecto con transición del navegador: sin velo.
+  const fromCase = sessionStorage.getItem("vt-case") === "1";
+  sessionStorage.removeItem("vt-case");
+  if (reduce || fromCase || sessionStorage.getItem("veil-seen-" + location.pathname) === "1" && performance.getEntriesByType("navigation")[0]?.type === "back_forward") {
     veil.classList.add("gone");
   } else {
     requestAnimationFrame(() => setTimeout(() => veil.classList.add("gone"), 650));
   }
   sessionStorage.setItem("veil-seen-" + location.pathname, "1");
-  addEventListener("pageshow", (e) => { if (e.persisted) veil.classList.remove("leaving"), veil.classList.add("gone"); });
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    veil.classList.remove("leaving"); veil.classList.add("gone");
+    document.querySelectorAll(".case.leaving").forEach((c) => {
+      c.classList.remove("leaving");
+      const img = c.querySelector(".case-visual");
+      if (img) img.style.viewTransitionName = "";
+    });
+  });
 
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[href]");
@@ -49,6 +60,17 @@
     if (url.origin !== location.origin || !/\.html$|\/$/.test(url.pathname)) return;
     if (url.pathname === location.pathname && url.search === location.search) return; // same page / hash
     e.preventDefault();
+    // Tarjeta de proyecto: el texto se desvanece y la imagen pasa a la página
+    // del caso (View Transitions). Si el navegador no lo soporta, se usa el velo.
+    const card = a.closest(".case");
+    if (card && "onpagereveal" in window && /proyecto\.html$/.test(url.pathname)) {
+      const img = card.querySelector(".case-visual");
+      if (img) img.style.viewTransitionName = "case-hero";
+      card.classList.add("leaving");
+      sessionStorage.setItem("vt-case", "1");
+      setTimeout(() => (location.href = url.href), 200);
+      return;
+    }
     veil.classList.remove("gone");
     veil.classList.add("leaving");
     setTimeout(() => (location.href = url.href), 520);

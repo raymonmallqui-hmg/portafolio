@@ -1,11 +1,10 @@
 // Página de inicio
 (async function () {
   "use strict";
-  const { cfg, esc, observeReveals, visual, loadProjects } = window.App;
+  const { cfg, esc, observeReveals, loadProjects } = window.App;
   const $ = (s) => document.querySelector(s);
 
   document.querySelectorAll('[data-config="availability"]').forEach((el) => (el.textContent = cfg.availability || ""));
-  $("#thesis-visual").innerHTML = visual("agent");
 
   $("#metric-list").innerHTML = (cfg.metrics || [])
     .map((m) => `<div class="reveal"><dt data-count>${esc(m.value)}</dt><dd>${esc(m.label)}</dd></div>`)
@@ -26,6 +25,8 @@
     ? window.Cases.card(top[0], true) + (top.length > 1 ? `<div class="case-pair">${top.slice(1).map((p) => window.Cases.card(p, false)).join("")}</div>` : "")
     : `<p class="muted">Pronto agregaré proyectos aquí.</p>`;
 
+  window.Anim?.hydrate();
   observeReveals();
   window.Motion.refresh();
+  window.ScrollTrigger?.refresh();
 })();

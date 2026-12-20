@@ -131,3 +131,29 @@ window.FAQ = [
   { q: "¿Qué pasa con la seguridad de mis datos?", a: "Trabajo con accesos de mínimo privilegio, credenciales en bóvedas seguras y registros de auditoría. Los agentes de IA solo ven lo que cada usuario tiene permitido." },
   { q: "¿Capacitas a mi equipo?", a: "Sí. Cada entrega incluye documentación y sesiones de capacitación para que tu equipo pueda usar y mantener la solución sin depender de mí." },
 ];
+
+// ── Línea de tiempo de Servicios (servicios.html) ─────────────
+// Cada punto de la línea: título y una descripción corta (texto de relleno).
+window.TIMELINE = [
+  { title: "Agentes de IA", text: "Lorem ipsum dolor sit amet, consectetur." },
+  { title: "ERP y contabilidad", text: "Integer posuere erat a ante venenatis." },
+  { title: "CRM", text: "Curabitur blandit tempus porttitor." },
+  { title: "Automatización", text: "Nullam quis risus eget urna mollis." },
+  { title: "Integraciones y APIs", text: "Donec ullamcorper nulla non metus." },
+  { title: "SQL Server", text: "Vestibulum id ligula porta felis euismod." },
+  { title: "Power BI", text: "Maecenas faucibus mollis interdum." },
+  { title: "Microsoft Fabric", text: "Cras mattis consectetur purus sit amet." },
+  { title: "Power Apps", text: "Aenean lacinia bibendum nulla sed." },
+  { title: "Docker y Azure", text: "Etiam porta sem malesuada magna." },
+  { title: "Capacitación", text: "Sed posuere consectetur est at lobortis." },
+  { title: "Soporte continuo", text: "Fusce dapibus, tellus ac cursus commodo." },
+];
+
+// ── Tarjetas Estrategia / Diseño / Desarrollo (servicios.html) ─
+// items: códigos de SERVICE_CATALOG; al hacer clic se abre su panel lateral.
+// obj: objeto animado de relleno ("cube", "pill" o "tray") hasta que pongas tu imagen en image.
+window.SERVICE_GROUPS = [
+  { title: "Estrategia", text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus, posuere velit aliquet. Curabitur blandit tempus porttitor.", items: ["ERP", "CRM", "IA"], obj: "cube", image: "" },
+  { title: "Diseño", text: "Nullam quis risus eget urna mollis ornare vel eu leo. Donec ullamcorper nulla non metus auctor fringilla. Vestibulum id ligula porta felis euismod semper.", items: ["BI", "APP", "AUT"], obj: "pill", image: "" },
+  { title: "Desarrollo", text: "Maecenas faucibus mollis interdum. Cras mattis consectetur purus sit amet fermentum. Aenean lacinia bibendum nulla sed consectetur.", items: ["API", "SQL"], obj: "tray", image: "" },
+];

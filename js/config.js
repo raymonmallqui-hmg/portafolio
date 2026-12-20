@@ -38,6 +38,11 @@ window.SITE_CONFIG = {
   // Si está vacío, se usan ilustraciones generadas.
   cloudImages: [],
 
+  // Imágenes de la página Labs (labs.html). Cada ruta llena un cuadro del lienzo,
+  // en orden, empezando por los cuadros grandes (los cercanos). Si hay menos
+  // rutas que cuadros, el resto queda como marco vacío. Ej: ["assets/labs/01.jpg", …].
+  labsImages: [],
+
   metrics: [
     { value: "8+", label: "Años trabajando con ERP, CRM y procesos contables" },
     { value: "40+", label: "Reportes Power BI en producción" },

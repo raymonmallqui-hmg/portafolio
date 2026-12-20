@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/motion.css" />
+  <link rel="stylesheet" href="css/anim.css" />
 </head>
 <body data-page="about">
   <div class="ambient" aria-hidden="true"></div>
@@ -32,6 +33,24 @@
           Soy <strong data-profile="name">Raymon Mallqui</strong>. Conecto tu ERP y tu CRM con SQL Server,
           Power BI, Fabric y Power Apps, y los pongo a trabajar con automatizaciones y agentes de IA.
         </p>
+      </div>
+    </section>
+
+    <!-- IMÁGENES ROTATIVAS: escribe la ruta de cada foto en data-src (ej. assets/foto-1.jpg) -->
+    <section class="rotator" id="rotator" aria-label="Galería de fotos">
+      <div class="rotator-stage">
+        <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 1</span></figure>
+        <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 2</span></figure>
+        <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 3</span></figure>
+        <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 4</span></figure>
+        <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 5</span></figure>
+        <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 6</span></figure>
+        <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 7</span></figure>
+        <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 8</span></figure>
+        <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 9</span></figure>
+        <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 10</span></figure>
+        <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 11</span></figure>
+        <figure class="ph rot-item" data-src=""><span class="ph-label">Foto 12</span></figure>
       </div>
     </section>
 
@@ -59,9 +78,29 @@
       </div>
     </section>
 
+    <!-- ÁLBUM DE FOTOS: escribe la ruta de cada foto en data-src -->
+    <section class="album" id="album" aria-label="Álbum de fotos">
+      <figure class="ph album-item near" data-src="" style="--x: 8%; --y: 4%"><span class="ph-label">Foto 1</span></figure>
+      <figure class="ph album-item far" data-src="" style="--x: 30%; --y: 2%"><span class="ph-label">Foto 2</span></figure>
+      <figure class="ph album-item mid" data-src="" style="--x: 47%; --y: 12%"><span class="ph-label">Foto 3</span></figure>
+      <figure class="ph album-item mid" data-src="" style="--x: 70%; --y: 3%"><span class="ph-label">Foto 4</span></figure>
+      <figure class="ph album-item far" data-src="" style="--x: 90%; --y: 10%"><span class="ph-label">Foto 5</span></figure>
+      <figure class="ph album-item far" data-src="" style="--x: 15%; --y: 28%"><span class="ph-label">Foto 6</span></figure>
+      <figure class="ph album-item mid" data-src="" style="--x: 36%; --y: 33%"><span class="ph-label">Foto 7</span></figure>
+      <figure class="ph album-item near" data-src="" style="--x: 60%; --y: 27%"><span class="ph-label">Foto 8</span></figure>
+      <figure class="ph album-item mid" data-src="" style="--x: 83%; --y: 36%"><span class="ph-label">Foto 9</span></figure>
+      <figure class="ph album-item mid" data-src="" style="--x: 5%; --y: 50%"><span class="ph-label">Foto 10</span></figure>
+      <figure class="ph album-item near" data-src="" style="--x: 26%; --y: 57%"><span class="ph-label">Foto 11</span></figure>
+      <figure class="ph album-item far" data-src="" style="--x: 51%; --y: 52%"><span class="ph-label">Foto 12</span></figure>
+      <figure class="ph album-item mid" data-src="" style="--x: 70%; --y: 60%"><span class="ph-label">Foto 13</span></figure>
+      <figure class="ph album-item far" data-src="" style="--x: 92%; --y: 55%"><span class="ph-label">Foto 14</span></figure>
+      <figure class="ph album-item mid" data-src="" style="--x: 40%; --y: 78%"><span class="ph-label">Foto 15</span></figure>
+      <figure class="ph album-item near" data-src="" style="--x: 78%; --y: 82%"><span class="ph-label">Foto 16</span></figure>
+    </section>
+
     <!-- THESIS -->
     <section class="section container thesis">
-      <div class="thesis-visual blur-in" id="thesis-visual"></div>
+      <figure class="ph thesis-visual" id="thesis-visual" data-src=""><span class="ph-label">Foto principal</span></figure>
       <p data-scrub>
         Trabajo como una extensión de tu equipo. Me das el problema, le doy forma, lo construyo y lo dejo
         funcionando, documentado y en manos de quienes lo van a usar.
@@ -134,6 +173,10 @@
   <script src="js/catalog.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/motion.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+  <script src="js/anim/base.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/anim/about.js"></script>
 </body>
 </html>

@@ -10,8 +10,11 @@ servicios.html              Servicios: agentes de IA, ERP, automatización, dato
 proyectos.html              Casos de estudio (desde Supabase)
 contacto.html               Formulario por pasos / Agendar llamada
 proyecto.html               Detalle de cada caso de estudio (proyecto.html?id=…)
+labs.html                   Labs: lienzo infinito de experimentos que se arrastra
 css/styles.css              Sistema de diseño (Geist, píldoras, azul cobalto)
 css/motion.css              Animaciones, panel lateral, preguntas frecuentes, formulario por pasos
+css/anim.css                Marcos de imagen (.ph) y animaciones con GSAP de cada vista
+js/anim/                    Animaciones con GSAP: base.js, about.js, cases.js, services.js, labs.js
 js/config.js                ← EDITA AQUÍ: nombre, enlaces, métricas, horarios de llamadas
 js/catalog.js               ← EDITA AQUÍ: catálogo de servicios y funciones avanzadas
 js/data.js                  Proyectos de respaldo si Supabase no responde
@@ -70,7 +73,10 @@ Si el repositorio se llama `<usuario>.github.io`, la URL será `https://<usuario
 
 ## Animaciones
 
-Todas están en `js/motion.js` y `css/motion.css`, sin librerías externas, y respetan la opción del sistema "reducir movimiento".
+Hay dos capas, y las dos respetan la opción del sistema "reducir movimiento":
+
+- `js/motion.js` y `css/motion.css`: efectos generales, sin librerías.
+- `js/anim/*.js` y `css/anim.css`: las animaciones de About, Case Studies, Services y Labs, hechas con **GSAP 3** (gratis, se carga desde jsDelivr; no hay que instalar nada).
 
 El análisis detallado del video de referencia (About, Case Studies, Services y Labs) y la elección de tecnología están en [`ANIMACIONES-REFERENCIA.md`](ANIMACIONES-REFERENCIA.md).
 
@@ -82,3 +88,19 @@ El análisis detallado del video de referencia (About, Case Studies, Services y 
 | `data-count` | El número cuenta hacia arriba |
 | `data-cursor` | Muestra el círculo "↗" que sigue al mouse |
 | `#cloud` | Nube de tarjetas del inicio (fotos propias en `config.js` → `cloudImages`) |
+
+### Agregar tus imágenes a los marcos vacíos
+
+Cada cuadro gris con un icono y una etiqueta ("Foto 3", "Captura 2"…) es un marco `.ph` con un atributo `data-src` vacío. Para llenarlo, pon la imagen en `assets/` y escribe su ruta en `data-src`. La animación sigue igual; solo cambia el contenido.
+
+| Dónde | Qué editar |
+|---|---|
+| Inicio: imágenes que giran (12) | `index.html`, sección `.rotator`: `<figure class="ph rot-item" data-src="assets/…">` |
+| Inicio: álbum con profundidad (16) | `index.html`, sección `.album`: cada `.album-item`. `--x` y `--y` son su posición; `near`, `mid` o `far` su capa |
+| Inicio: foto principal que crece | `index.html`: `#thesis-visual` |
+| Casos de estudio | `image_url` de cada proyecto (Supabase o `js/data.js`). Las capturas del detalle ("Captura 1–8", "Antes/Después") están en `js/proyecto.js` |
+| Servicios: línea de tiempo | `js/catalog.js` → `window.TIMELINE` (título y texto de cada punto) |
+| Servicios: Estrategia / Diseño / Desarrollo | `js/catalog.js` → `window.SERVICE_GROUPS`: `image` reemplaza el objeto animado; `items` son los códigos del catálogo |
+| Labs (~40 cuadros con etiqueta) | `js/config.js` → `labsImages: ["assets/labs/01.jpg", …]`, en orden: primero los 10 grandes, luego los medianos |
+
+Los textos en latín ("Lorem ipsum…") son de relleno: búscalos en `js/anim/base.js` (`LOREM`), `js/catalog.js`, `js/proyecto.js` y `js/proyectos.js`.
