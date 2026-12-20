@@ -24,25 +24,111 @@
   tabs.msg.addEventListener("click", () => show("msg"));
   tabs.call.addEventListener("click", () => show("call"));
 
-  // ── Message form ──────────────────────────────────────────
-  $("#service-select").innerHTML += (window.SERVICE_CATALOG || [])
-    .map((s) => `<option>${esc(s.title)}</option>`).join("") + "<option>Otro</option>";
-
+  // ── Message wizard ────────────────────────────────────────
   function setStatus(form, text, kind) {
     const el = $(".form-status", form);
     el.className = "form-status" + (kind ? " " + kind : "");
     el.textContent = text;
   }
 
-  $("#contact-form").addEventListener("submit", async (e) => {
+  const wiz = $("#wizard");
+  const state = { intent: "", services: [], start: "" };
+  const INTENTS = [
+    "Tengo un proyecto con un objetivo claro",
+    "Quiero soporte y mejora continua",
+    "Aún no estoy seguro de qué necesito",
+    "Solo quiero agendar una llamada",
+  ];
+  const STARTS = ["Lo antes posible", "En el próximo mes", "En 2 o 3 meses", "Solo estoy explorando"];
+  const TOTAL = 4;
+  let step = 1;
+
+  const progress = (n) => `<div class="wiz-progress" aria-hidden="true">${Array.from({ length: TOTAL }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div>`;
+  const optList = (items, name) => `<div class="wiz-options">${items.map((t) =>
+    `<button type="button" class="wiz-opt" data-${name}="${esc(t)}">${esc(t)}<span class="arrow">→</span></button>`).join("")}</div>`;
+
+  function render(dir) {
+    const cls = "wiz-step" + (dir === "back" ? " back" : "");
+    if (step === 1) {
+      wiz.innerHTML = `<div class="${cls}">${progress(1)}<h2>¿Cómo te puedo ayudar?</h2>${optList(INTENTS, "intent")}</div>`;
+    } else if (step === 2) {
+      wiz.innerHTML = `<div class="${cls}">${progress(2)}<h2>¿Qué necesitas? <span class="muted small">(elige uno o varios)</span></h2>
+        <div class="wiz-options">${(window.SERVICE_CATALOG || []).map((s) => `
+          <label class="wiz-check"><input type="checkbox" value="${esc(s.title)}" ${state.services.includes(s.title) ? "checked" : ""}/>
+            <span><strong>${esc(s.title)}</strong><small>${esc(s.description)}</small></span></label>`).join("")}
+          <label class="wiz-check"><input type="checkbox" value="Otro" ${state.services.includes("Otro") ? "checked" : ""}/>
+            <span><strong>Otro</strong><small>Cuéntamelo en el mensaje</small></span></label>
+        </div>
+        <div class="wiz-nav"><button type="button" class="btn btn-ghost" data-back>Atrás</button>
+          <button type="button" class="btn btn-primary" data-next2>Continuar</button></div>
+        <p class="form-status" role="status" aria-live="polite"></p></div>`;
+    } else if (step === 3) {
+      wiz.innerHTML = `<div class="${cls}">${progress(3)}<h2>¿Cuándo quieres empezar?</h2>${optList(STARTS, "start")}
+        <div class="wiz-nav"><button type="button" class="btn btn-ghost" data-back>Atrás</button></div></div>`;
+    } else if (step === 4) {
+      wiz.innerHTML = `<form class="${cls}" id="contact-form" novalidate>${progress(4)}<h2>Un poco sobre ti</h2>
+        <div class="form card" style="padding:24px">
+          <div class="form-row">
+            <label>Tu nombre<input name="name" required maxlength="120" autocomplete="name" placeholder="Nombre y apellido" /></label>
+            <label>Empresa <span class="muted">(opcional)</span><input name="company" maxlength="160" autocomplete="organization" /></label>
+          </div>
+          <label>Email de trabajo<input name="email" type="email" required maxlength="200" autocomplete="email" placeholder="tu@empresa.com" /></label>
+          <label>Sitio web <span class="muted">(opcional)</span><input name="web" maxlength="200" placeholder="empresa.com" /></label>
+          <label>Cuéntame un poco más<textarea name="message" rows="4" required maxlength="3000" placeholder="¿Qué proceso, sistema o reporte quieres mejorar?"></textarea></label>
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        </div>
+        <div class="wiz-nav"><button type="button" class="btn btn-ghost" data-back>Atrás</button>
+          <button class="btn btn-primary" type="submit">Enviar mensaje</button></div>
+        <p class="form-status" role="status" aria-live="polite"></p></form>`;
+      $("#contact-form").addEventListener("submit", submit);
+    } else {
+      wiz.innerHTML = `<div class="${cls} wiz-done">
+        <div class="avatar" aria-hidden="true">✓</div>
+        <h2>¡Gracias! Recibí tu mensaje.</h2>
+        <p class="muted">Te responderé en menos de 48 horas con una primera propuesta.</p>
+        <div class="hero-actions center"><a class="btn btn-ghost" href="index.html">Volver al inicio</a></div></div>`;
+    }
+    const first = wiz.querySelector("button, input");
+    if (dir && first) first.focus({ preventScroll: true });
+  }
+
+  wiz.addEventListener("click", (e) => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.dataset.intent) {
+      state.intent = t.dataset.intent;
+      if (state.intent === INTENTS[3]) { show("call"); return; }
+      step = 2; render("next");
+    } else if ("next2" in t.dataset) {
+      state.services = [...wiz.querySelectorAll("input[type=checkbox]:checked")].map((c) => c.value);
+      if (!state.services.length) { setStatus(wiz.firstElementChild, "Elige al menos una opción.", "err"); return; }
+      step = 3; render("next");
+    } else if (t.dataset.start) {
+      state.start = t.dataset.start; step = 4; render("next");
+    } else if ("back" in t.dataset) {
+      step = Math.max(1, step - 1); render("back");
+    }
+  });
+
+  async function submit(e) {
     e.preventDefault();
     const form = e.currentTarget;
     const d = Object.fromEntries(new FormData(form));
     if (d.website) return;
     if (!form.checkValidity()) { setStatus(form, "Revisa nombre, email y mensaje.", "err"); form.reportValidity(); return; }
-    const payload = { name: d.name.trim(), email: d.email.trim(), company: d.company?.trim() || null, service: d.service || null, message: d.message.trim() };
+    const details = [
+      d.message.trim(), "",
+      "— Tipo: " + state.intent,
+      "— Servicios: " + state.services.join(", "),
+      "— Inicio: " + state.start,
+      d.web ? "— Web: " + d.web.trim() : "",
+    ].filter((x) => x !== null).join("\n").slice(0, 4000);
+    const payload = {
+      name: d.name.trim(), email: d.email.trim(), company: d.company?.trim() || null,
+      service: state.services.join(", ").slice(0, 80) || null, message: details,
+    };
     if (!sb) {
-      location.href = `mailto:${profile.email}?subject=${encodeURIComponent("Proyecto: " + (payload.service || "consulta"))}&body=${encodeURIComponent(payload.message + "\n\n— " + payload.name + "\n" + payload.email)}`;
+      location.href = `mailto:${profile.email}?subject=${encodeURIComponent("Proyecto: " + (payload.service || "consulta"))}&body=${encodeURIComponent(details + "\n\n" + payload.name + "\n" + payload.email)}`;
       return;
     }
     const btn = $("button[type=submit]", form);
@@ -50,8 +136,9 @@
     const { error } = await sb.from("contact_messages").insert(payload);
     btn.disabled = false;
     if (error) { console.error(error); setStatus(form, "No se pudo enviar. Escríbeme a " + (profile.email || "mi correo") + ".", "err"); }
-    else { form.reset(); setStatus(form, "¡Gracias! Te responderé en menos de 48 horas.", "ok"); }
-  });
+    else { step = 5; render("next"); }
+  }
+  render();
 
   // ── Booking ───────────────────────────────────────────────
   const initials = (profile.name || "Tu Nombre").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
@@ -185,6 +272,7 @@
     }
   });
 
+  window.Motion.refresh();
   // Initial mode
   show(new URLSearchParams(location.search).get("modo") === "llamada" ? "call" : "msg");
 })();

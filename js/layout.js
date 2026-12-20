@@ -23,7 +23,7 @@
 
   // ── Header ────────────────────────────────────────────────
   const nav = [
-    { id: "about", label: "Sobre mí", href: "index.html#sobre-mi" },
+    { id: "about", label: "Sobre mí", href: "index.html" },
     { id: "proyectos", label: "Proyectos", href: "proyectos.html" },
     { id: "servicios", label: "Servicios", href: "servicios.html" },
     { id: "proceso", label: "Proceso", href: "index.html#proceso" },
@@ -97,22 +97,6 @@
     root.querySelectorAll(".reveal:not(.in)").forEach((el) => (io ? io.observe(el) : el.classList.add("in")));
   }
 
-  // ── Scroll ruler (right edge) ─────────────────────────────
-  if (document.body.hasAttribute("data-ruler")) {
-    const ruler = document.createElement("div");
-    ruler.className = "ruler";
-    ruler.setAttribute("aria-hidden", "true");
-    ruler.innerHTML = Array.from({ length: 41 }, (_, i) => `<i class="${i % 5 === 0 ? "major" : ""}"></i>`).join("") + `<b></b>`;
-    document.body.appendChild(ruler);
-    const marker = ruler.querySelector("b");
-    const update = () => {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      marker.style.top = `${(max > 0 ? scrollY / max : 0) * 100}%`;
-    };
-    addEventListener("scroll", update, { passive: true });
-    update();
-  }
-
   // ── Generated project visuals ─────────────────────────────
   function visual(kind) {
     const blue = "#1935d9", ink = "#19171b", soft = "#c9cff5";
@@ -160,15 +144,16 @@
     }
   }
 
+  const BASE_COLS = "id,title,category,summary,result,tags,image_url,link_url,visual,featured";
+  const CASE_COLS = BASE_COLS + ",industry,timeframe,overview,challenge,impact";
   async function loadProjects() {
     let projects = window.FALLBACK_PROJECTS || [];
     if (sb) {
       try {
-        const { data, error } = await sb.from("projects")
-          .select("id,title,category,summary,result,tags,image_url,link_url,visual,featured")
-          .eq("published", true)
-          .order("featured", { ascending: false })
-          .order("sort_order");
+        const q = (cols) => sb.from("projects").select(cols).eq("published", true)
+          .order("featured", { ascending: false }).order("sort_order");
+        let { data, error } = await q(CASE_COLS);
+        if (error) ({ data, error } = await q(BASE_COLS)); // migración 003 aún no aplicada
         if (error) console.warn("Supabase:", error);
         else if (data) projects = data;
       } catch (err) { console.warn("Supabase no disponible, usando datos locales.", err); }
@@ -176,7 +161,27 @@
     return projects;
   }
 
-  window.App = { cfg, profile, sb, esc, safeUrl, observeReveals, visual, loadProjects };
+  const projectUrl = (p) => `proyecto.html?id=${encodeURIComponent(p.id)}`;
+
+  // Shared case-study card (home + proyectos + related).
+  window.Cases = {
+    card(p, wide) {
+      const img = p.image_url && safeUrl(p.image_url);
+      return `<a class="case reveal ${wide ? "wide" : ""}" href="${projectUrl(p)}">
+        <div class="case-visual blur-in" data-cursor>${img ? `<img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" />` : visual(p.visual)}</div>
+        <div class="case-meta">
+          <div>
+            <span class="project-cat">${esc(p.category)}</span>
+            <h3>${esc(p.title)}</h3>
+            ${wide ? `<p>${esc(p.summary)}</p>` : ""}
+          </div>
+          <div class="case-side"><span class="badge">${esc(p.industry || (p.tags || [])[0] || "")}</span></div>
+        </div>
+      </a>`;
+    },
+  };
+
+  window.App = { cfg, profile, sb, esc, safeUrl, observeReveals, visual, loadProjects, projectUrl };
 
   document.querySelectorAll(".section > .h2, .section-head, .prose, .process li, .display-sm, .tile, .reveal-me")
     .forEach((el) => el.classList.add("reveal"));

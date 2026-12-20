@@ -259,12 +259,6 @@ a.service:hover { transform: translateY(-3px); }
 .breakout { padding: clamp(28px, 4vw, 56px); max-width: 880px; margin: 0 auto; }
 .quote { font-size: clamp(22px, 2.4vw, 32px); line-height: 1.35; letter-spacing: -0.8px; color: var(--ink); font-weight: 500; margin: 18px 0; }
 
-/* ── Scroll ruler ──────────────────────────────────────── */
-.ruler { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); height: 42vh; width: 14px; display: flex; flex-direction: column; justify-content: space-between; z-index: 40; pointer-events: none; }
-.ruler i { display: block; height: 1px; width: 6px; background: var(--cool); opacity: .45; margin-left: auto; }
-.ruler i.major { width: 12px; opacity: .8; }
-.ruler b { position: absolute; right: 0; width: 14px; height: 2px; background: var(--cobalt); transition: top .1s linear; }
-
 /* ── Process ───────────────────────────────────────────── */
 .process { list-style: none; margin: 0; padding: 0; }
 .process li { display: grid; grid-template-columns: 64px 1fr; gap: 16px; padding: 24px 0; border-top: 1px solid var(--hairline); }
@@ -377,5 +371,4 @@ a.service:hover { transform: translateY(-3px); }
   .metric-list > div { grid-template-columns: 1fr; gap: 6px; }
   .booking { grid-template-columns: 1fr; }
   .booking-slots { border-left: 0 !important; border-top: 1px solid var(--hairline); }
-  .ruler { display: none; }
 }

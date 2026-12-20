@@ -3,76 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Freelance · Sistemas, datos, automatización y agentes de IA</title>
+  <title>raymonmallqui · Sistemas, datos, automatización y agentes de IA</title>
   <meta name="description" content="Consultor freelance en ERP, CRM y procesos contables. Agentes de IA, automatización, Power BI, SQL Server, APIs en Docker sobre Azure, Microsoft Fabric y Power Apps." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/motion.css" />
 </head>
-<body data-page="home">
+<body data-page="about">
   <div class="ambient" aria-hidden="true"></div>
   <header id="site-header"></header>
 
   <main>
-    <!-- HERO -->
-    <section class="section hero container">
+    <!-- MANIFESTO -->
+    <section class="container manifesto">
       <span class="status"><i></i> Aceptando nuevos clientes</span>
-      <h1 class="display">
-        Tus sistemas ya tienen las respuestas.
-        <em class="serif">Yo las convierto en decisiones.</em>
+      <h1 class="display" data-split>
+        Datos que deciden.
+        <span class="grey">Sistemas que no fallan, agentes que trabajan.</span>
       </h1>
-      <p class="lead">
-        Soy <strong data-profile="name">Tu Nombre</strong>, consultor freelance especializado en
-        <strong>ERP, CRM y procesos contables</strong>. Conecto la información de tu negocio, desde la API del ERP
-        hasta SQL Server, la llevo a <strong>Power BI, Microsoft Fabric y Power Apps</strong>, y la pongo a trabajar con
-        <strong>automatizaciones y agentes de IA</strong>.
+      <div class="manifesto-side">
+        <div class="hero-actions" style="margin:0">
+          <a class="btn btn-primary btn-lg" href="contacto.html">Cuéntame tu proyecto</a>
+          <a class="btn btn-ghost btn-lg" href="proyectos.html">Ver proyectos</a>
+        </div>
+        <p class="lead" data-split>
+          Soy <strong data-profile="name">Raymon Mallqui</strong>. Conecto tu ERP y tu CRM con SQL Server,
+          Power BI, Fabric y Power Apps, y los pongo a trabajar con automatizaciones y agentes de IA.
+        </p>
+      </div>
+    </section>
+
+    <!-- CLOUD SCENE -->
+    <section class="cloud" id="cloud" aria-label="Tecnologías y proyectos">
+      <div class="cloud-sticky">
+        <p class="cloud-title">ERP · API · SQL Server · Power BI · Fabric · Power Apps · Agentes de IA</p>
+        <div class="cloud-stage"></div>
+      </div>
+    </section>
+
+    <!-- STORY -->
+    <section class="section container" id="sobre-mi">
+      <div class="story">
+        <p data-scrub>
+          Llevo años trabajando entre finanzas, operaciones y tecnología. He visto cómo un pedido viaja por el ERP,
+          cómo se registra un asiento contable y qué necesita ver ventas en el CRM para cerrar el mes.
+        </p>
+        <p data-scrub>
+          Por eso mis soluciones hablan el idioma del negocio. Extraigo los datos con una API, los modelo en
+          SQL Server, despliego servicios en Docker sobre Azure, entrego tableros en Power BI y Fabric, y automatizo
+          el resto con flujos y agentes de IA. Una sola persona responsable de punta a punta.
+        </p>
+        <p class="endcap" data-split>Cada dato cuenta.</p>
+      </div>
+    </section>
+
+    <!-- THESIS -->
+    <section class="section container thesis">
+      <div class="thesis-visual blur-in" id="thesis-visual"></div>
+      <p data-scrub>
+        Trabajo como una extensión de tu equipo. Me das el problema, le doy forma, lo construyo y lo dejo
+        funcionando, documentado y en manos de quienes lo van a usar.
       </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="contacto.html">Cuéntame tu proyecto</a>
-        <a class="btn btn-ghost btn-lg" href="proyectos.html">Ver proyectos</a>
-      </div>
-    </section>
-
-    <!-- STACK MOSAIC -->
-    <section class="container mosaic" aria-label="Tecnologías">
-      <div class="tile tile-a"><span class="tile-label">ERP · CRM</span><span class="tile-sub">Procesos contables y comerciales</span></div>
-      <div class="tile tile-b"><span class="tile-label">API</span><span class="tile-sub">Extracción automatizada</span></div>
-      <div class="tile tile-c"><span class="tile-label">SQL Server</span><span class="tile-sub">Modelo de datos</span></div>
-      <div class="tile tile-d"><span class="tile-label">Docker · Azure</span><span class="tile-sub">Despliegue en la nube</span></div>
-      <div class="tile tile-e"><span class="tile-label">Power BI · Fabric</span><span class="tile-sub">Reportes y KPIs</span></div>
-      <div class="tile tile-f"><span class="tile-label">Agentes IA · Automatización</span><span class="tile-sub">Power Apps, Power Automate, Azure OpenAI</span></div>
-    </section>
-
-    <!-- ABOUT -->
-    <section class="section container split" id="sobre-mi">
-      <h2 class="h2">Entiendo el negocio antes que la tecnología.</h2>
-      <div class="prose">
-        <p>
-          Un reporte solo sirve si refleja cómo funciona tu empresa.
-          <strong>Sé cómo fluye un pedido en el ERP, cómo se registra un asiento contable y qué necesita ver ventas en el CRM.</strong>
-          Por eso mis soluciones hablan el idioma de finanzas, operaciones y dirección, no solo el de TI.
-        </p>
-        <p>
-          Diseño la cadena completa: <strong>extraigo los datos del ERP con una API</strong>, los modelo en
-          <strong>SQL Server</strong>, despliego servicios en <strong>Docker sobre Azure</strong>, entrego
-          tableros en <strong>Power BI, Fabric o Power Apps</strong> y automatizo el resto con
-          <strong>flujos y agentes de IA</strong>. Una sola persona responsable de punta a punta.
-        </p>
-        <p class="endcap">Cada dato cuenta.</p>
-      </div>
     </section>
 
     <!-- METRICS -->
     <section class="section container metrics">
-      <h2 class="h2">Números que me definen</h2>
+      <h2 class="h2" data-split>Números que me definen</h2>
       <dl class="metric-list" id="metric-list"></dl>
     </section>
 
     <!-- SERVICES SUMMARY -->
     <section class="section container" id="servicios">
       <div class="section-head">
-        <h2 class="h2">Servicios</h2>
+        <h2 class="h2" data-split>Servicios</h2>
         <a class="btn btn-ghost" href="servicios.html">Ver todos los servicios ↗</a>
       </div>
       <div class="services" id="services"></div>
@@ -81,15 +86,15 @@
     <!-- FEATURED PROJECTS -->
     <section class="section container">
       <div class="section-head">
-        <h2 class="h2">Proyectos destacados</h2>
+        <h2 class="h2" data-split>Proyectos destacados</h2>
         <a class="btn btn-ghost" href="proyectos.html">Todos los proyectos <span id="project-count"></span> ↗</a>
       </div>
-      <div class="projects" id="projects"><p class="muted">Cargando proyectos…</p></div>
+      <div class="stream" id="projects" style="margin-top:0"><p class="muted">Cargando proyectos…</p></div>
     </section>
 
     <!-- PROCESS -->
     <section class="section container split" id="proceso">
-      <h2 class="h2">Cómo trabajo</h2>
+      <h2 class="h2" data-split>Cómo trabajo</h2>
       <ol class="process">
         <li><span class="step">01</span><div><h3>Diagnóstico</h3><p>Reviso tus procesos, tu ERP/CRM y qué decisiones necesitas tomar.</p></div></li>
         <li><span class="step">02</span><div><h3>Arquitectura</h3><p>Diseño el flujo de datos y automatización: API → SQL → reportes y agentes, con seguridad y costos claros.</p></div></li>
@@ -100,16 +105,16 @@
 
     <!-- STATEMENT -->
     <section class="section container statement">
-      <p class="display-sm">
+      <p class="display-sm scrub-display" data-scrub>
         No soy la opción más barata. Pero si buscas resultados y datos en los que puedas confiar,
-        <span class="ink">vamos a hablar el mismo idioma.</span>
+        vamos a hablar el mismo idioma.
       </p>
     </section>
 
     <!-- CTA -->
     <section class="section container">
-      <div class="cta-block reveal-me">
-        <h2 class="h2">¿Tienes un proyecto en mente?</h2>
+      <div class="cta-block">
+        <h2 class="h2" data-split>¿Tienes un proyecto en mente?</h2>
         <p class="lead">Cuéntame qué sistema no te está dando respuestas y te propongo un camino concreto.</p>
         <div class="hero-actions center">
           <a class="btn btn-primary btn-lg" href="contacto.html">Enviar mensaje</a>
@@ -128,6 +133,7 @@
   <script src="js/data.js"></script>
   <script src="js/catalog.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/motion.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contacto · Enviar mensaje o agendar llamada</title>
+  <title>raymonmallqui · Contacto · Enviar mensaje o agendar llamada</title>
   <meta name="description" content="Envíame un mensaje o agenda una llamada de 30 minutos para hablar de tu proyecto." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/motion.css" />
 </head>
 <body data-page="contacto">
   <div class="ambient ambient-low" aria-hidden="true"></div>
@@ -16,7 +17,7 @@
 
   <main class="container contact-page">
     <section class="center-text">
-      <h1 class="display center">Hablemos</h1>
+      <h1 class="display center" data-split>Hablemos</h1>
       <p class="lead center">Cuéntame tu proyecto y veamos cómo convertir tus sistemas en decisiones.</p>
       <div class="seg switch" role="tablist" aria-label="Forma de contacto">
         <button role="tab" id="tab-msg" aria-controls="panel-msg" aria-selected="true">Enviar mensaje</button>
@@ -24,22 +25,9 @@
       </div>
     </section>
 
-    <!-- MESSAGE -->
+    <!-- MESSAGE (wizard) -->
     <section id="panel-msg" role="tabpanel" aria-labelledby="tab-msg">
-      <form class="card form narrow" id="contact-form" novalidate>
-        <div class="form-row">
-          <label>Nombre<input name="name" required maxlength="120" autocomplete="name" /></label>
-          <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
-        </div>
-        <div class="form-row">
-          <label>Empresa <span class="muted">(opcional)</span><input name="company" maxlength="160" autocomplete="organization" /></label>
-          <label>¿Qué necesitas?<select name="service" id="service-select"><option value="">Selecciona una opción</option></select></label>
-        </div>
-        <label>Mensaje<textarea name="message" rows="6" required maxlength="4000" placeholder="¿Qué proceso, sistema o reporte quieres mejorar?"></textarea></label>
-        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <button class="btn btn-primary btn-lg" type="submit">Enviar mensaje</button>
-        <p class="form-status" role="status" aria-live="polite"></p>
-      </form>
+      <div class="wizard" id="wizard"></div>
     </section>
 
     <!-- BOOK A CALL -->
@@ -95,6 +83,7 @@
   <script src="js/config.js"></script>
   <script src="js/catalog.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/motion.js"></script>
   <script src="js/contacto.js"></script>
 </body>
 </html>

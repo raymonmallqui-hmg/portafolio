@@ -1,7 +1,9 @@
 // Datos de respaldo: se muestran si Supabase no está configurado o no responde.
-// Mantén estos datos en sincronía con supabase/schema.sql (sección SEED).
-
+// Mantén estos datos en sincronía con supabase/ (schema.sql, 002 y 003).
 // Los servicios están en js/catalog.js.
+//
+// Campos del caso de estudio (página proyecto.html?id=…):
+//   industry, timeframe, overview, challenge, impact  (texto; párrafos separados por línea en blanco)
 
 window.FALLBACK_PROJECTS = [
   {
@@ -10,6 +12,10 @@ window.FALLBACK_PROJECTS = [
     summary: "Pipeline completo: una API extrae ventas, cuentas por cobrar y asientos contables del ERP, los carga en SQL Server cada hora y alimenta un tablero Power BI para dirección.",
     result: "Cierre mensual 3 días más rápido",
     tags: ["ERP", "API", "SQL Server", "Power BI", "DAX"],
+    industry: "Distribución", timeframe: "8 semanas",
+    overview: "La dirección financiera dependía de reportes en Excel armados a mano cada fin de mes. Cada cifra pasaba por varias personas antes de llegar a la gerencia.\n\nConstruí una cadena automática: una API extrae la información del ERP cada hora, la modela en SQL Server y la publica en un tablero de Power BI con seguridad por área.",
+    challenge: "Los datos del ERP estaban repartidos en decenas de tablas con nombres técnicos, y contabilidad y ventas usaban definiciones distintas para la misma métrica.\n\nHabía que unificar criterios sin frenar la operación diaria.",
+    impact: "El cierre mensual se redujo en 3 días y la gerencia revisa ventas, cobranzas y márgenes con datos de la última hora.\n\nEl equipo de finanzas dejó de consolidar Excel y ahora dedica ese tiempo al análisis.",
     image_url: null, link_url: null, visual: "bars",
   },
   {
@@ -18,6 +24,10 @@ window.FALLBACK_PROJECTS = [
     summary: "Aplicación web en contenedores Docker sobre Azure que publica reportes operativos para sucursales, con autenticación y actualizaciones automáticas.",
     result: "+120 usuarios en sucursales",
     tags: ["Docker", "Azure", "API REST", "SQL"],
+    industry: "Retail", timeframe: "6 semanas",
+    overview: "Las sucursales necesitaban ver sus indicadores sin licencias adicionales ni instalar nada.\n\nDesarrollé un portal web en contenedores Docker, desplegado en Azure, que consume la base SQL y muestra reportes por sucursal.",
+    challenge: "Cada sucursal debía ver solo su información, con tiempos de carga bajos y sin depender de la red interna.",
+    impact: "Más de 120 usuarios consultan sus reportes a diario. Las actualizaciones del portal se publican automáticamente con CI/CD.",
     image_url: null, link_url: null, visual: "nodes",
   },
   {
@@ -26,6 +36,10 @@ window.FALLBACK_PROJECTS = [
     summary: "Migración de reportes de Excel a un lakehouse en Fabric con pipelines diarios y un modelo semántico único para finanzas.",
     result: "Una sola fuente de verdad",
     tags: ["Fabric", "Lakehouse", "Pipelines", "Power BI"],
+    industry: "Servicios", timeframe: "10 semanas",
+    overview: "Finanzas tenía más de 30 archivos Excel interconectados para sus reportes mensuales.\n\nLos migré a un lakehouse en Microsoft Fabric con pipelines diarios y un modelo semántico único.",
+    challenge: "Mantener los mismos resultados que los Excel históricos mientras se cambiaba toda la base técnica.",
+    impact: "Una sola fuente de verdad para toda el área financiera, con reportes que se actualizan solos cada mañana.",
     image_url: null, link_url: null, visual: "layers",
   },
   {
@@ -34,6 +48,10 @@ window.FALLBACK_PROJECTS = [
     summary: "Power App con flujos de Power Automate para solicitar, aprobar y registrar gastos, sincronizada con el módulo contable del ERP.",
     result: "Aprobaciones de 5 días a 1",
     tags: ["Power Apps", "Power Automate", "ERP"],
+    industry: "Manufactura", timeframe: "4 semanas",
+    overview: "Las solicitudes de gasto circulaban por correo y en papel, sin trazabilidad.\n\nCreé una Power App con flujos de aprobación por monto y área, que registra el gasto aprobado en el ERP.",
+    challenge: "Respetar la política de aprobaciones existente y que el registro contable fuera automático y correcto.",
+    impact: "Las aprobaciones bajaron de 5 días a 1 y cada gasto queda auditado de punta a punta.",
     image_url: null, link_url: null, visual: "flow",
   },
   {
@@ -42,6 +60,10 @@ window.FALLBACK_PROJECTS = [
     summary: "Sincronización de clientes, cotizaciones y pedidos entre CRM y ERP para que ventas y contabilidad trabajen con los mismos datos.",
     result: "Cero doble digitación",
     tags: ["CRM", "ERP", "API", "SQL Server"],
+    industry: "Comercial B2B", timeframe: "6 semanas",
+    overview: "Ventas registraba pedidos en el CRM y contabilidad los volvía a digitar en el ERP.\n\nConstruí una integración por API que sincroniza clientes, cotizaciones, pedidos y facturas en ambos sentidos.",
+    challenge: "Evitar duplicados y resolver conflictos cuando un mismo cliente se editaba en los dos sistemas.",
+    impact: "Cero doble digitación y un ciclo comercial visible de la cotización a la cobranza.",
     image_url: null, link_url: null, visual: "sync",
   },
   {
@@ -50,6 +72,10 @@ window.FALLBACK_PROJECTS = [
     summary: "Asistente en Teams que consulta SQL Server y el ERP para responder sobre ventas, cobranzas e inventario, con permisos por usuario y registro de cada consulta.",
     result: "Respuestas en segundos, sin pedir reportes a TI",
     tags: ["Azure OpenAI", "Copilot Studio", "SQL Server", "ERP"],
+    industry: "Distribución", timeframe: "5 semanas",
+    overview: "Gerentes y vendedores pedían a TI reportes puntuales varias veces por semana.\n\nDesarrollé un agente en Teams que entiende preguntas en lenguaje natural, consulta SQL Server y el ERP, y responde con cifras y tablas.",
+    challenge: "Que el agente respetara los permisos de cada usuario, no inventara cifras y dejara registro de cada consulta.",
+    impact: "Respuestas en segundos sin pasar por TI, con auditoría completa y costos de uso controlados.",
     image_url: null, link_url: null, visual: "agent",
   },
 ];

@@ -11,8 +11,8 @@ window.SITE_CONFIG = {
   supabaseAnonKey: (window.SUPABASE_ENV || {}).key || "",
 
   profile: {
-    name: "Tu Nombre",
-    brand: "tu.marca",
+    name: "Raymon Mallqui",
+    brand: "raymonmallqui",
     email: "tu-correo@ejemplo.com",
     linkedin: "https://www.linkedin.com/in/tu-usuario",
     github: "https://github.com/tu-usuario",
@@ -32,6 +32,11 @@ window.SITE_CONFIG = {
     daysAhead: 30,                     // hasta cuántos días adelante se puede reservar
     minHoursNotice: 12,                // anticipación mínima
   },
+
+  // Imágenes opcionales para la nube animada del inicio (fotos tuyas o capturas de tus
+  // reportes). Ponlas en assets/ y escribe aquí sus rutas: ["assets/foto1.jpg", …].
+  // Si está vacío, se usan ilustraciones generadas.
+  cloudImages: [],
 
   metrics: [
     { value: "8+", label: "Años trabajando con ERP, CRM y procesos contables" },

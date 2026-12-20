@@ -8,15 +8,19 @@ Sitio estático (HTML + CSS + JS, sin compilación) publicado en **GitHub Pages*
 index.html                  Inicio
 servicios.html              Servicios: agentes de IA, ERP, automatización, datos…
 proyectos.html              Casos de estudio (desde Supabase)
-contacto.html               Enviar mensaje / Agendar llamada
+contacto.html               Formulario por pasos / Agendar llamada
+proyecto.html               Detalle de cada caso de estudio (proyecto.html?id=…)
 css/styles.css              Sistema de diseño (Geist, píldoras, azul cobalto)
+css/motion.css              Animaciones, panel lateral, preguntas frecuentes, formulario por pasos
 js/config.js                ← EDITA AQUÍ: nombre, enlaces, métricas, horarios de llamadas
 js/catalog.js               ← EDITA AQUÍ: catálogo de servicios y funciones avanzadas
 js/data.js                  Proyectos de respaldo si Supabase no responde
 js/layout.js                Navegación, pie de página y utilidades compartidas
+js/motion.js                Motor de animaciones: transiciones, textos, nube de tarjetas, cursor
 js/main.js, servicios.js, proyectos.js, contacto.js   Lógica de cada página
 supabase/schema.sql         Tablas base, seguridad (RLS) y datos de ejemplo
 supabase/002_agentes_y_reservas.sql   Reservas de llamadas + proyecto de agente IA
+supabase/003_casos_de_estudio.sql     Campos del caso de estudio (resumen, desafío, impacto…)
 .github/workflows/deploy.yml  Publicación automática en GitHub Pages
 ```
 
@@ -31,7 +35,7 @@ Sin Supabase configurado, el sitio funciona igual: usa `js/data.js` y el formula
 
 ## 2. Configurar Supabase
 
-1. En **SQL Editor**, ejecuta `supabase/schema.sql` y luego `supabase/002_agentes_y_reservas.sql`.
+1. En **SQL Editor**, ejecuta en orden `supabase/schema.sql`, `supabase/002_agentes_y_reservas.sql` y `supabase/003_casos_de_estudio.sql`.
 2. Las claves **no están en el código**. Se guardan como secretos del repositorio en
    **Settings → Secrets and variables → Actions**:
    - `SUPABASE_URL`: por ejemplo `https://xxxx.supabase.co`
@@ -63,3 +67,16 @@ Si el repositorio se llama `<usuario>.github.io`, la URL será `https://<usuario
 - **Textos del hero y "Sobre mí":** `index.html`.
 - **Colores y tipografía:** variables al inicio de `css/styles.css`.
 - **Imágenes propias:** colócalas en `assets/` y usa `image_url: "assets/mi-foto.jpg"`.
+
+## Animaciones
+
+Todas están en `js/motion.js` y `css/motion.css`, sin librerías externas, y respetan la opción del sistema "reducir movimiento".
+
+| Atributo / clase | Efecto |
+|---|---|
+| `data-split` | El texto aparece palabra por palabra |
+| `data-scrub` | El texto pasa de gris a negro según el scroll |
+| `.blur-in` | La imagen entra desenfocada y se enfoca |
+| `data-count` | El número cuenta hacia arriba |
+| `data-cursor` | Muestra el círculo "↗" que sigue al mouse |
+| `#cloud` | Nube de tarjetas del inicio (fotos propias en `config.js` → `cloudImages`) |
