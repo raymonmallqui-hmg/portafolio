@@ -297,15 +297,30 @@
   .ph::before { animation: none; display: none; }
 }
 
-/* ── Detalle de proyecto: columna centrada y más angosta ─ */
-#case { --content-max: clamp(640px, 52vw, 920px); }
-#case .cs-hero { text-align: center; }
-#case .cs-chips, #case .cs-meta { justify-content: center; }
-#case .cs-title { margin: 0 auto; max-width: 22ch; font-size: clamp(34px, 4.4vw, 60px); }
-#case .cs-block { grid-template-columns: 1fr; gap: 14px; }
-#case .cs-block .text p { max-width: none; }
-#case .cs-result { text-align: center; }
-#case .related-head { justify-content: center; gap: 24px; }
+/* ── Detalle de proyecto: ancho y con aire, como la referencia ─
+   Usa todo el contenedor (--content-max), textos grandes con mucho
+   interlineado y bastante espacio entre secciones. */
+#case { --gap-section: clamp(110px, 13vw, 220px); }
+#case .cs-hero { padding-top: clamp(90px, 16vh, 200px); }
+#case .cs-chips { gap: 12px 14px; margin-bottom: clamp(48px, 7vh, 90px); }
+#case .cs-chips small { flex-basis: 100%; margin: 0 0 4px; font-size: clamp(16px, 1.25vw, 21px); color: #8e8d96; }
+#case .chip-dark { background: #59585e; font-size: clamp(14px, 1.05vw, 17px); padding: 9px 22px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 0 1px rgba(25, 23, 27, .12); }
+#case .cs-title { max-width: 21ch; font-size: clamp(44px, 5.7vw, 108px); line-height: 1.12; letter-spacing: -0.055em; }
+#case .cs-meta { gap: 28px clamp(48px, 6vw, 110px); margin-top: clamp(48px, 7vh, 90px); }
+#case .cs-meta small { font-size: clamp(13px, 0.95vw, 16px); margin-bottom: 6px; }
+#case .cs-meta span { font-size: clamp(16px, 1.2vw, 20px); }
+#case .cs-visual { margin-top: clamp(60px, 9vh, 120px); --ar: 16 / 9; border-radius: clamp(20px, 2vw, 32px); }
+#case .cs-block { grid-template-columns: 7fr 6fr; gap: clamp(40px, 6vw, 120px); align-items: start; }
+#case .cs-block h2 { font-size: clamp(32px, 3vw, 52px); letter-spacing: -0.05em; line-height: 1.1; font-weight: 500; }
+#case .cs-block .text p { font-size: clamp(17px, 1.2vw, 22px); line-height: 1.9; max-width: none; margin-bottom: 1.6em; }
+#case .frame { border-radius: clamp(20px, 2vw, 32px); padding: clamp(28px, 7vw, 140px) clamp(28px, 7.5vw, 150px); }
+#case .frame.dark { background: linear-gradient(180deg, #11131a 0%, #4b515c 45%, #a7adb6 75%, #e4e6ea 100%); }
+#case .cs-pair, #case .cs-bento { gap: clamp(18px, 1.6vw, 28px); }
+#case .cs-result { font-size: clamp(30px, 3.4vw, 58px); max-width: 24ch; }
+@media (max-width: 860px) {
+  #case .cs-block { grid-template-columns: 1fr; gap: 18px; }
+  #case .frame { padding: 18px; }
+}
 
 /* ── Servicios: precios ────────────────────────────────────── */
 .pricing-title { text-align: center; margin: 0 auto clamp(36px, 5vw, 64px); }

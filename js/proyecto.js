@@ -30,7 +30,7 @@
   const block = (title, text) => `<section class="section container cs-block">
       <h2 data-split>${esc(title)}</h2><div class="text">${paras(text || L[1] + "\n\n" + L[2])}</div></section>`;
   const related = all.filter((x) => x.id !== p.id).slice(0, 2);
-  const frame = (label, ar = "16/9") => `<div class="frame blur-in">${ph({ label, ar })}</div>`;
+  const frame = (label, ar = "16/9", cls = "") => `<div class="frame ${cls} blur-in">${ph({ label, ar })}</div>`;
 
   root.innerHTML = `
     <section class="container cs-hero">
@@ -46,7 +46,7 @@
 
     ${block("Resumen", p.overview || p.summary)}
 
-    <section class="section container">${frame("Captura 1")}</section>
+    <section class="section container">${frame("Captura 1", "16/9", "dark")}</section>
 
     ${block("El desafío", p.challenge)}
 
