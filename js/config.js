@@ -18,7 +18,7 @@ window.SITE_CONFIG = {
     // Foto grande de la sección "Quién soy" (inicio). Ej: "assets/raymon.jpg". Vacío = marco gris.
     photo: "assets/yo.jpeg",
     // Resumen que acompaña tu foto en el inicio. Separa párrafos con una línea en blanco.
-    bio: "Llevo más de 8 años entre finanzas, operaciones y tecnología. Conecto ERP y CRM con SQL Server, Power BI, Fabric y Power Apps, y los pongo a trabajar con automatizaciones y agentes de IA.\n\nTrabajo directo contigo, sin intermediarios: entiendo el proceso, construyo la solución y la dejo documentada para tu equipo.",
+    bio: "Llevo más de 2 años entre finanzas, operaciones y tecnología. Conecto ERP y CRM con SQL Server, Power BI, Fabric y Power Apps, y los pongo a trabajar con automatizaciones y agentes de IA.\n\nTrabajo directo contigo, sin intermediarios: entiendo el proceso, construyo la solución y la dejo documentada para tu equipo.",
     tagline: "Sistemas, datos y agentes de IA para empresas que quieren decidir con información confiable.",
     instagram: "", // ej: "https://www.instagram.com/tu-usuario"
     email: "tu-correo@ejemplo.com",
@@ -89,7 +89,7 @@ window.SITE_CONFIG = {
   },
 
   metrics: [
-    { value: "8+", label: "Años trabajando con ERP, CRM y procesos contables" },
+    { value: "2+", label: "Años trabajando con ERP, CRM y procesos contables" },
     { value: "40+", label: "Reportes Power BI en producción" },
     { value: "15", label: "Integraciones API → SQL Server automatizadas" },
     { value: "24/7", label: "Servicios desplegados en Docker sobre Azure" },
