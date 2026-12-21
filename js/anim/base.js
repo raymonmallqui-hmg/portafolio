@@ -20,8 +20,10 @@
     root.querySelectorAll(".ph[data-src]").forEach((el) => {
       const src = (el.dataset.src || "").trim();
       if (!src || el.dataset.loaded === src) return;
+      // Acepta rutas del sitio (assets/…) y URLs completas http(s), como las
+      // públicas de Supabase Storage. Rechaza javascript:, data:, mailto:, etc.
       const url = safeUrl(src);
-      if (!url) return;
+      if (!url || !/^https?:/i.test(url)) return;
       el.querySelector(":scope > img")?.remove();
       const img = document.createElement("img");
       img.src = url;

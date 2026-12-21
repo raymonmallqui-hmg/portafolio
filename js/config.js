@@ -42,7 +42,10 @@ window.SITE_CONFIG = {
   },
 
 
-  // Imágenes de la página Labs (labs.html). Cada ruta llena un cuadro del lienzo,
+  // Imágenes de respaldo de la página Labs (labs.html). La página usa primero
+  // la tabla lab_images de Supabase (supabase/004_labs_imagenes.sql); estas
+  // rutas solo se usan si Supabase no responde o la tabla está vacía.
+  // Cada ruta llena un cuadro del lienzo,
   // en orden, empezando por los cuadros grandes (los cercanos). Si hay menos
   // rutas que cuadros, se repiten en orden. Ej: ["assets/labs/01.jpg", …].
   labsImages: ["assets/rot-01.jpeg", "assets/rot-02.jpeg", "assets/rot-03.jpeg", "assets/rot-04.jpeg", "assets/rot-05.jpeg", "assets/rot-06.jpeg"],

@@ -5,9 +5,12 @@
 //    o trackpad. Sin bordes: lo que sale por un lado entra por el otro.
 //  · Hover: el cuadro crece y pasa al frente (CSS).
 //  · Clic: el cuadro crece hasta el centro (FLIP) y el fondo se desenfoca.
-// Imágenes: SITE_CONFIG.labsImages en js/config.js (en orden: primero los
-// cuadros cercanos, luego los medios; si hay menos que cuadros, se repiten).
-// Sin imágenes se ve el marco vacío.
+// Imágenes: tabla lab_images de Supabase (supabase/004_labs_imagenes.sql),
+// filas publicadas por sort_order. Si Supabase no está configurado, no
+// responde o la tabla está vacía, usa SITE_CONFIG.labsImages (js/config.js).
+// En orden: primero los cuadros cercanos, luego los medios; si hay menos
+// fotos que cuadros, se repiten. Los cuadros se dibujan de inmediato y las
+// fotos se colocan cuando llegan. Sin imágenes se ve el marco vacío.
 // Detalle de la referencia: docs/ANIMACIONES-REFERENCIA.md, sección 4.
 // ─────────────────────────────────────────────────────────────
 (function () {
@@ -16,7 +19,6 @@
   const world = document.getElementById("labs-world");
   if (!stage || !world || !window.gsap) return;
   const { reduce, esc, hydrate } = window.Anim;
-  const images = (window.SITE_CONFIG && window.SITE_CONFIG.labsImages) || [];
 
   // Capas: cantidad, ancho mínimo y máximo (px) y velocidad al arrastrar.
   const LAYERS = {
@@ -38,7 +40,7 @@
 
   // ── Crear los cuadros ───────────────────────────────────
   const cards = [];
-  let imgIndex = 0, num = 0;
+  let num = 0;
   ["near", "mid", "far"].forEach((layer) => {
     const L = LAYERS[layer];
     for (let i = 0; i < L.n; i++) {
@@ -52,13 +54,11 @@
       } else {
         num += 1;
         const label = "Experimento " + String(num).padStart(2, "0");
-        // Si hay menos imágenes que cuadros, se repiten en orden.
-        const src = images.length ? images[imgIndex++ % images.length] : "";
         card.el = document.createElement("button");
         card.el.type = "button";
         card.el.className = "lab-card " + layer;
         card.el.setAttribute("aria-label", label + ": ampliar");
-        card.el.innerHTML = `<span class="ph" data-src="${esc(src)}" style="--ar: ${rw}/${rh}"><span class="ph-label">${esc(label)}</span></span>`;
+        card.el.innerHTML = `<span class="ph" data-src="" style="--ar: ${rw}/${rh}"><span class="ph-label">${esc(label)}</span></span>`;
       }
       card.el.style.zIndex = L.z;
       // Tono del marco: varía entre cuadros (en el resto del sitio lo hace :nth-child).
@@ -71,7 +71,46 @@
   });
   // Se agregan de lejos a cerca para que el orden del DOM coincida con la profundidad.
   cards.slice().reverse().forEach((c) => world.appendChild(c.el));
-  hydrate(world);
+
+  // ── Imágenes: Supabase o respaldo ───────────────────────
+  // Cuadros con foto, en el orden en que se crearon: cercanos y luego medios.
+  const slots = cards.filter((c) => c.layer !== "far").map((c) => c.el.firstElementChild);
+  const fallback = ((window.SITE_CONFIG && window.SITE_CONFIG.labsImages) || []).map((url) => ({ url, title: "" }));
+  let filled = false;
+  const fill = (list) => {
+    if (filled || !list.length) return;
+    filled = true;
+    slots.forEach((ph, i) => {
+      const item = list[i % list.length]; // si hay menos fotos que cuadros, se repiten
+      ph.dataset.src = item.url;
+      if (item.title) {
+        ph.dataset.alt = item.title;
+        ph.parentElement.setAttribute("aria-label", item.title + ": ampliar");
+      }
+    });
+    hydrate(world);
+  };
+  // Lee lab_images con el cliente de js/layout.js. Devuelve null si falla o tarda.
+  const fromSupabase = async () => {
+    const { sb, safeUrl } = window.App || {};
+    if (!sb) return null;
+    const query = sb.from("lab_images").select("image_url,title")
+      .eq("published", true).order("sort_order").order("id");
+    const timeout = new Promise((r) => setTimeout(() => r({ timedOut: true }), 6000));
+    const res = await Promise.race([query, timeout]);
+    if (res.timedOut) { console.warn("Supabase tardó demasiado: el Laboratorio usa labsImages de js/config.js."); return null; }
+    if (res.error) { console.warn("Supabase (lab_images):", res.error.message || res.error); return null; }
+    return (res.data || [])
+      .map((r) => ({ url: String(r.image_url || "").trim(), title: String(r.title || "").trim() }))
+      .filter((r) => r.url && safeUrl(r.url));
+  };
+  if (window.App && window.App.sb) {
+    fromSupabase()
+      .catch((err) => { console.warn("Supabase no disponible: el Laboratorio usa labsImages.", err); return null; })
+      .then((rows) => fill(rows && rows.length ? rows : fallback));
+  } else {
+    fill(fallback);
+  }
 
   // Posición base de cada cuadro: rejilla con variación, por capa, dentro de
   // un "mosaico" que se repite. u y v van de 0 a 1 dentro de su celda.
